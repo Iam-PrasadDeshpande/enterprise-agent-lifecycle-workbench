@@ -56,3 +56,15 @@ def test_hosted_sandbox_is_inprocess_and_labelled_and_enforces_roles():
     assert j(s, "POST", "/retirements", "auditor", {"scope_type": "AGENT", "target": "A001", "reason": "x"})[0] == 403    # roles still enforced server-side
     assert j(s, "POST", "/execute/A001", "exec.operator", {"agent_id": "A001"})[1]["transport"].startswith("INPROC")
     assert j(s, "POST", "/execute/A001", "exec.operator", {"agent_id": "A001", "mode": "LIVE_MODEL"})[0] in (403, 422)    # live inference stays denied
+
+
+@pytest.mark.ac("ALDW-X13", "AC43")
+def test_hosted_reclaims_idle_sandboxes_at_capacity_but_never_active_ones(monkeypatch):
+    monkeypatch.setattr(hosted, "MAX_SESSIONS", 2)
+    monkeypatch.setattr(hosted, "IDLE_SECONDS", 60)
+    a, b = hosted.open_session(), hosted.open_session()
+    with pytest.raises(Denied):                              # both are fresh: nobody is evicted
+        hosted.open_session()
+    a["last"] -= 120                                         # a has been idle for two minutes (abandoned tab)
+    c = hosted.open_session()
+    assert a["sid"] not in hosted._live and b["sid"] in hosted._live and c["sid"] in hosted._live

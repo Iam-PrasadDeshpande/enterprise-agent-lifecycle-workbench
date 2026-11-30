@@ -90,6 +90,8 @@ def render():
             st.switch_page("spaces/operate.py")
         st.caption("Suspension is a separate, reversible control: the lifecycle state does not change and the dependency analysis still counts a suspended consumer.")
     with t4:
+        if st.session_state.get("reg_note"):
+            st.success(st.session_state.pop("reg_note"))
         st.markdown("Register a new agent: it starts **PROPOSED**, with dedicated components, an identity and a least-privilege grant provisioned from its technology profile. "
                     "Dependencies are DECLARED_ONLY until runtime observation verifies them.")
         c1, c2 = st.columns(2)
@@ -102,6 +104,7 @@ def render():
             r = U.api("POST", "/agents/register", {"name": name, "technology": technology, "purpose": purpose, "risk": risk}, role="AGENT_OWNER")
             if r:
                 st.session_state.focus = r["id"]
+                st.session_state.reg_note = f"Registered {r['id']} in state {r['state']}. It is now selected above: pass its gates, deploy and later retire it."
                 U.refresh()
-                st.success(f"Registered {r['id']} in state {r['state']}. Open it above to pass gates, deploy and later retire it.")
+                st.rerun()                               # re-render so the new agent is in the lists immediately
     U.footer()

@@ -136,8 +136,9 @@ def footer():
 def stage_header(n):
     stg = JOURNEY[n - 1]
     pl = PRESETS[st.session_state.preset]
+    focus = st.session_state.get(f"s{n}_agent") or st.session_state.focus      # the user's own selection on this stage wins over the not-yet-updated focus
     header(f"RETIREMENT JOURNEY / STAGE {n}", stg["title"])
-    st.markdown(f'<div class="stagebar">STAGE {n} OF {len(JOURNEY)} · LEAD: {stg["lead"]} · SUPPORTED BY: {stg["support"]} · SCENARIO {st.session_state.preset} · FOCUS {st.session_state.focus}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="stagebar">STAGE {n} OF {len(JOURNEY)} · LEAD: {stg["lead"]} · SUPPORTED BY: {stg["support"]} · SCENARIO {st.session_state.preset} · FOCUS {focus}</div>', unsafe_allow_html=True)
     st.markdown(f"**{stg['question']}**  \n<span class='small'>You get: {stg['gets']}</span>", unsafe_allow_html=True)
     stepper(n)
     with st.expander("How this stage works · this scenario", expanded=False):

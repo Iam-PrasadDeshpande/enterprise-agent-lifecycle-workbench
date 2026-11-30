@@ -14,14 +14,29 @@ def agents_label():
     return {a["id"]: f"{a['id']} · {a['name']} · {a['technology_label']} · {a['state']}" for a in e["agents"]}
 
 
+def _remember(key):
+    """on_change: the user's own choice is stored under a plain key (widget keys are garbage-collected when a page does not render them)."""
+    st.session_state[key + "_choice"] = st.session_state[key]
+
+
+def _synced_select(label, key, options, current, **kw):
+    """Selectbox that follows `current` when it was changed ELSEWHERE (scenario, other page, advisor) but keeps the user's own choice otherwise."""
+    ss = st.session_state
+    if ss.get(key + "_seen") != current or ss.get(key + "_choice") not in options:
+        ss[key + "_choice"] = current                  # external change (or first visit): follow it
+    ss[key] = ss[key + "_choice"]
+    val = st.selectbox(label, options, key=key, on_change=_remember, args=(key,), **kw)
+    ss[key + "_choice"] = ss[key + "_seen"] = val
+    return val
+
+
 def pick_agent(key):
     lab = agents_label()
     ids = list(lab)
     if not ids:
         return None
     cur = st.session_state.focus if st.session_state.focus in ids else ids[0]
-    st.session_state[key] = cur          # the widget always follows the focus (scenario change, deep links, other pages)
-    aid = st.selectbox("Agent in focus", ids, format_func=lambda i: lab[i], key=key)
+    aid = _synced_select("Agent in focus", key, ids, cur, format_func=lambda i: lab[i])
     st.session_state.focus = aid
     return aid
 
@@ -38,8 +53,7 @@ def select_ret(aid, key):
         return None
     ids = [r["id"] for r in rs]
     cur = st.session_state.rid if st.session_state.rid in ids else ids[0]
-    st.session_state[key] = cur
-    rid = st.selectbox("Retirement", ids, key=key, format_func=lambda i: f"{i} · {next(r['state'] for r in rs if r['id'] == i)}")
+    rid = _synced_select("Retirement", key, ids, cur, format_func=lambda i: f"{i} · {next(r['state'] for r in rs if r['id'] == i)}")
     st.session_state.rid = rid
     return rid
 
