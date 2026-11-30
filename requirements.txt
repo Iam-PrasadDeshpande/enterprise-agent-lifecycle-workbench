@@ -1,0 +1,9 @@
+# Pinned to the versions the 54-test suite and the browser journeys were run with (Python 3.13).
+streamlit==1.67.0
+fastapi==0.128.2
+httpx==0.28.1
+pydantic==2.13.4
+networkx==3.6.1
+pandas==3.1.1
+uvicorn==0.48.0
+mcp==1.29.1

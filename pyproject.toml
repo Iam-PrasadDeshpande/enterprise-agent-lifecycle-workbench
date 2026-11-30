@@ -1,0 +1,10 @@
+[project]
+name = "aldw"
+version = "0.3.0"
+description = "Enterprise Agent Lifecycle & Decommissioning Workbench (local reference implementation)"
+requires-python = ">=3.11"
+dependencies = ["fastapi","uvicorn","httpx","pydantic","networkx","mcp","streamlit","pandas"]
+[tool.pytest.ini_options]
+markers = ["ac(ids): acceptance criteria covered by this test"]
+testpaths = ["tests"]
+addopts = "--basetemp=artifacts/pytmp -p no:cacheprovider"

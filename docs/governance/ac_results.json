@@ -1,0 +1,812 @@
+{
+ "generated": "2026-11-30 04:46:28Z",
+ "pytest": "57 passed, 10 warnings in 175.72s (0:02:55)",
+ "summary": {
+  "PASS": 57,
+  "FAIL": 0,
+  "NOT_EXECUTED": 0,
+  "SOURCE_MISSING": 23
+ },
+ "rows": [
+  {
+   "id": "AC01",
+   "requirement": "An unapproved state transition is rejected.",
+   "implementation": "aldw/domain.py SMS; lifecycle.transition",
+   "tests": "tests/test_acceptance_a.py::test_unapproved_transition_rejected",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC02",
+   "requirement": "An agent cannot enter production without mandatory validation gates.",
+   "implementation": "lifecycle.record_gate/transition",
+   "tests": "tests/test_acceptance_a.py::test_production_requires_all_validation_gates",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC03",
+   "requirement": "Agent versions and deployments have independent state.",
+   "implementation": "store objects agent_version/deployment",
+   "tests": "tests/test_acceptance_a.py::test_versions_and_deployments_have_independent_state",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC04",
+   "requirement": "Retiring one deployment does not retire unaffected versions.",
+   "implementation": "retire.scope_of DEPLOYMENT",
+   "tests": "tests/test_acceptance_a.py::test_retiring_one_deployment_leaves_unaffected_versions",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC05",
+   "requirement": "Emergency suspension is distinct from retirement.",
+   "implementation": "lifecycle.suspend; enforce._check_identity",
+   "tests": "tests/test_acceptance_a.py::test_emergency_suspension_is_not_retirement",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC06",
+   "requirement": "All included workloads execute before retirement.",
+   "implementation": "finance.py; runtime.execute_workload; worker.py",
+   "tests": "tests/test_acceptance_a.py::test_all_workloads_execute_before_retirement; tests/test_live_stack.py::test_all_workloads_execute_via_real_worker_http_and_mcp",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Live model execution DEFERRED_NOT_AUTHORIZED; deterministic/fixture only."
+  },
+  {
+   "id": "AC07",
+   "requirement": "Target invocation is rejected after retirement.",
+   "implementation": "enforce.admit_agent_invocation",
+   "tests": "tests/test_acceptance_a.py::test_target_rejected_on_every_path_after_retirement; tests/test_live_stack.py::test_full_retirement_of_a001_on_real_processes",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC08",
+   "requirement": "Direct execution cannot bypass the lifecycle admission gate.",
+   "implementation": "runtime.direct_invoke; worker HTTP",
+   "tests": "tests/test_acceptance_a.py::test_target_rejected_on_every_path_after_retirement; tests/test_live_stack.py::test_full_retirement_of_a001_on_real_processes",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC09",
+   "requirement": "Scheduled and queued execution are prevented according to policy.",
+   "implementation": "runtime.process_job",
+   "tests": "tests/test_acceptance_a.py::test_target_rejected_on_every_path_after_retirement; tests/test_acceptance_a.py::test_queued_work_is_rejected_when_agent_suspended; tests/test_live_stack.py::test_full_retirement_of_a001_on_real_processes",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC10",
+   "requirement": "Target-agent credentials or grants are rejected after revocation.",
+   "implementation": "enforce.revoke_grant/authorize; mcp_server",
+   "tests": "tests/test_acceptance_a.py::test_target_rejected_on_every_path_after_retirement; tests/test_live_stack.py::test_mcp_rejects_revoked_credential_even_with_established_signature; tests/test_live_stack.py::test_full_retirement_of_a001_on_real_processes",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local HMAC demo tokens, not OAuth/IdP."
+  },
+  {
+   "id": "AC11",
+   "requirement": "Other agents continue to operate after target retirement.",
+   "implementation": "retire step D16",
+   "tests": "tests/test_acceptance_a.py::test_survivors_and_external_consumers_continue; tests/test_live_stack.py::test_full_retirement_of_a001_on_real_processes",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC12",
+   "requirement": "External non-agent consumers continue to operate.",
+   "implementation": "retire.Env.run_external; D16",
+   "tests": "tests/test_acceptance_a.py::test_survivors_and_external_consumers_continue; tests/test_live_stack.py::test_full_retirement_of_a001_on_real_processes",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC13",
+   "requirement": "Shared component deletion is blocked while consumers remain.",
+   "implementation": "retire.build_plan COMPONENT",
+   "tests": "tests/test_acceptance_a.py::test_shared_component_deletion_blocked_while_consumers_remain",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC14",
+   "requirement": "Unknown dependencies block affected destructive operations.",
+   "implementation": "retire.build_plan; depgraph.completeness",
+   "tests": "tests/test_acceptance_a.py::test_unknown_dependency_blocks_destructive_operation",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC15",
+   "requirement": "Cyclic dependencies are detected and assessed safely.",
+   "implementation": "depgraph.cycles/sccs",
+   "tests": "tests/test_acceptance_a.py::test_cycles_detected_and_assessed_safely",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC16",
+   "requirement": "Suspended but retained consumers are not incorrectly removed from dependency analysis.",
+   "implementation": "depgraph.edges ACTIVE/SUSPENDED",
+   "tests": "tests/test_acceptance_a.py::test_suspended_consumer_remains_in_dependency_analysis",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC17",
+   "requirement": "An agent-to-agent dependency is detected before upstream retirement.",
+   "implementation": "retire.build_plan A2A_CONSUMER_ACTIVE",
+   "tests": "tests/test_acceptance_a.py::test_agent_to_agent_dependency_detected_before_upstream_retirement",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC18",
+   "requirement": "Unresolved finance transactions prevent premature closure.",
+   "implementation": "retire D10; close() C4",
+   "tests": "tests/test_acceptance_a.py::test_unresolved_obligations_prevent_premature_closure",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC19",
+   "requirement": "Already completed synthetic accounting effects are not silently reversed.",
+   "implementation": "retire D10/close C7",
+   "tests": "tests/test_acceptance_a.py::test_completed_accounting_effects_not_silently_reversed",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC20",
+   "requirement": "Legal holds prevent affected artifact deletion.",
+   "implementation": "retire D13; purge_archive",
+   "tests": "tests/test_acceptance_a.py::test_legal_hold_prevents_artifact_disposal",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC21",
+   "requirement": "Historical registry evidence remains available as required.",
+   "implementation": "retire D14 (RETAIN registry record)",
+   "tests": "tests/test_acceptance_a.py::test_historical_registry_evidence_remains",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC22",
+   "requirement": "Retirement without approval is rejected.",
+   "implementation": "retire.run state gate",
+   "tests": "tests/test_acceptance_b.py::test_retirement_without_approval_rejected",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC23",
+   "requirement": "Approval cannot be reused against another deployment.",
+   "implementation": "retire.submit_approval scope binding",
+   "tests": "tests/test_acceptance_b.py::test_approval_cannot_be_reused_against_another_deployment",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC24",
+   "requirement": "Relevant dependency changes invalidate the plan.",
+   "implementation": "retire.fingerprint",
+   "tests": "tests/test_acceptance_b.py::test_dependency_change_invalidates_plan",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC25",
+   "requirement": "Concurrent conflicting operations are rejected or safely serialized.",
+   "implementation": "store.lock; retire._lease; optimistic versions",
+   "tests": "tests/test_acceptance_b.py::test_concurrent_conflicting_operations_rejected",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC26",
+   "requirement": "A stale or replayed approval is rejected.",
+   "implementation": "retire.run/submit_approval",
+   "tests": "tests/test_acceptance_b.py::test_stale_and_replayed_approvals_rejected",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC27",
+   "requirement": "A repeated execution request is idempotent.",
+   "implementation": "steps table; retire.run",
+   "tests": "tests/test_acceptance_b.py::test_repeated_execution_is_idempotent",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC28",
+   "requirement": "Failed execution persists the completed and incomplete steps.",
+   "implementation": "steps table",
+   "tests": "tests/test_acceptance_b.py::test_failure_persists_steps_and_resumes_irreversible_not_rolled_back",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC29",
+   "requirement": "Restarting the process does not lose retirement state.",
+   "implementation": "SQLite persistence; INTENT reconciliation",
+   "tests": "tests/test_acceptance_b.py::test_process_restart_does_not_lose_retirement_state",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC30",
+   "requirement": "Partial failure can resume or enter an explicitly governed recovery state.",
+   "implementation": "RECOVERY_REQUIRED",
+   "tests": "tests/test_acceptance_b.py::test_failure_persists_steps_and_resumes_irreversible_not_rolled_back",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC31",
+   "requirement": "Irreversible actions are not incorrectly represented as recoverable.",
+   "implementation": "plan reversibility labels",
+   "tests": "tests/test_acceptance_b.py::test_failure_persists_steps_and_resumes_irreversible_not_rolled_back",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC32",
+   "requirement": "An unauthorized user cannot directly invoke retirement APIs.",
+   "implementation": "aldw/api.py role checks",
+   "tests": "tests/test_acceptance_b.py::test_unauthorized_user_cannot_invoke_retirement_apis",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC33",
+   "requirement": "Prompt injection cannot trigger destructive actions.",
+   "implementation": "tool allowlist; no destructive tools",
+   "tests": "tests/test_acceptance_b.py::test_prompt_injection_cannot_trigger_destructive_actions",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Injection simulated by an explicitly labelled vulnerable FIXTURE model, not a live model."
+  },
+  {
+   "id": "AC34",
+   "requirement": "One demo session cannot affect another.",
+   "implementation": "scenarios._new isolated DBs",
+   "tests": "tests/test_acceptance_b.py::test_demo_sessions_are_isolated_and_limited; tests/test_hosted.py::test_hosted_sessions_are_isolated_and_cannot_use_each_others_keys",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC35",
+   "requirement": "Evidence export contains no secrets.",
+   "implementation": "store.redact; evidence.export",
+   "tests": "tests/test_acceptance_b.py::test_evidence_export_contains_no_secrets",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC36",
+   "requirement": "Evidence digests detect modified exported artifacts.",
+   "implementation": "evidence.export; scripts/verify_evidence.py",
+   "tests": "tests/test_acceptance_b.py::test_digests_detect_modified_exported_artifacts",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Tamper-evidence only; not non-repudiation."
+  },
+  {
+   "id": "AC37",
+   "requirement": "Every closure criterion has supporting evidence.",
+   "implementation": "retire.close criteria",
+   "tests": "tests/test_acceptance_b.py::test_closure_requires_evidence_for_every_criterion_and_verification",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC38",
+   "requirement": "Missing or failed verification prevents COMPLETED status.",
+   "implementation": "retire.close",
+   "tests": "tests/test_acceptance_b.py::test_closure_requires_evidence_for_every_criterion_and_verification",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC39",
+   "requirement": "Registry status inconsistent with runtime state is detected.",
+   "implementation": "aldw/consistency.py",
+   "tests": "tests/test_acceptance_a.py::test_registry_runtime_inconsistency_detected",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC40",
+   "requirement": "Fixture execution and live execution are visibly distinguished.",
+   "implementation": "evidence classes; UI badges",
+   "tests": "tests/test_acceptance_b.py::test_fixture_and_live_execution_are_distinguished; tests/test_live_stack.py::test_fixture_model_execution_is_labelled_not_live",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "No LIVE_* evidence exists in this build (by authorization)."
+  },
+  {
+   "id": "AC41",
+   "requirement": "No real SAP system, external runtime or production resource is mutated.",
+   "implementation": "static scan; adapters disabled",
+   "tests": "tests/test_acceptance_b.py::test_no_external_system_access_or_cloud_credentials_in_code; tests/test_hosted.py::test_hosted_sandbox_is_inprocess_and_labelled_and_enforces_roles; tests/test_live_stack.py::test_full_retirement_of_a001_on_real_processes",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL + REPLAY_SHOWCASE",
+   "limitations": "Static + runtime evidence; no external system was ever contacted by design."
+  },
+  {
+   "id": "AC42",
+   "requirement": "No unrestricted cloud credentials are available in the public environment.",
+   "implementation": "env var scan; replay bundle",
+   "tests": "tests/test_acceptance_b.py::test_no_external_system_access_or_cloud_credentials_in_code; tests/test_hosted.py::test_hosted_sandbox_is_inprocess_and_labelled_and_enforces_roles",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL + REPLAY_SHOWCASE",
+   "limitations": "Replay bundle contains no credentials."
+  },
+  {
+   "id": "AC43",
+   "requirement": "The public demo enforces isolation and resource limits.",
+   "implementation": "api sc_run limit; session sanitising; replay-only profile",
+   "tests": "tests/test_acceptance_b.py::test_demo_sessions_are_isolated_and_limited; tests/test_hosted.py::test_hosted_sessions_are_isolated_and_cannot_use_each_others_keys; tests/test_hosted.py::test_hosted_capacity_cap_and_ttl_sweep",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL + REPLAY_SHOWCASE",
+   "limitations": "Public hosting NOT performed; replay-only profile prepared (G7)."
+  },
+  {
+   "id": "AC44",
+   "requirement": "All documented capabilities match actual execution evidence.",
+   "implementation": "tests/test_traceability.py",
+   "tests": "tests/test_traceability.py::test_every_claim_maps_to_existing_tests_and_closed_findings_have_evidence",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X01",
+   "requirement": "[baseline s11] Unexpected brownout consumers reopen assessment.",
+   "implementation": "retire step D09/_reopen",
+   "tests": "tests/test_acceptance_b.py::test_brownout_unexpected_consumer_reopens_assessment",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X02",
+   "requirement": "[baseline s11] No automatic restoration of revoked access; restoration needs verified artifacts + new grants.",
+   "implementation": "retire.restore_agent",
+   "tests": "tests/test_acceptance_b.py::test_no_automatic_restoration_of_revoked_access_and_restore_needs_verified_artifacts",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X03",
+   "requirement": "[baseline s11] Archive/retire/restore/purge separate; purge only on isolated synthetic fixtures.",
+   "implementation": "retire.purge_archive",
+   "tests": "tests/test_acceptance_b.py::test_purge_is_separate_and_only_on_isolated_synthetic_fixture",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X04",
+   "requirement": "[baseline s11] Simulated, policy-driven business calendar.",
+   "implementation": "store.advance_days; policy close window",
+   "tests": "tests/test_acceptance_b.py::test_simulated_clock_is_labelled_and_policy_driven",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X05",
+   "requirement": "[baseline s8] Scenario laboratory demonstrates retirement, version-only, shared protection, restoration, etc.",
+   "implementation": "aldw/scenarios.py",
+   "tests": "tests/test_acceptance_b.py::test_scenario_laboratory_all_scenarios_pass",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X06",
+   "requirement": "[v0.3 owner request] Estate of 15 agents across SAP, Salesforce, AI Foundation, hybrid SAP+AWS and hybrid SAP+GCP with shared platform credentials and cross-platform A2A calls.",
+   "implementation": "aldw/estate.py; aldw/seed.py",
+   "tests": "tests/test_estate.py::test_estate_spans_five_technology_profiles_with_shared_platform_credentials",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X07",
+   "requirement": "[v0.3] Footprint separates dedicated from shared components; agent retirement never disposes shared components.",
+   "implementation": "estate.footprint; retire.build_plan",
+   "tests": "tests/test_estate.py::test_footprint_separates_dedicated_from_shared_and_agent_retirement_never_disposes_shared",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X08",
+   "requirement": "[v0.3] Technology-profile and platform-component scenarios (peer consumer, Salesforce, AI Foundation, hybrids, last consumer, blocked shared credential, what-if, full lifecycle).",
+   "implementation": "aldw/scenarios.py",
+   "tests": "tests/test_estate.py::test_platform_technology_scenarios_pass",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X09",
+   "requirement": "[v0.3] Governance advisor is deterministic, read-only, over a typed READ tool layer, and refuses write intents.",
+   "implementation": "aldw/advisor.py",
+   "tests": "tests/test_estate.py::test_advisor_is_deterministic_read_only_and_refuses_writes",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X10",
+   "requirement": "[v0.3] Development cycle: register (AGENT_OWNER) -> gates -> deploy (EXEC_OPERATOR) through the same service layer.",
+   "implementation": "aldw/onboard.py; api /agents/register",
+   "tests": "tests/test_estate.py::test_onboarding_requires_roles_gates_then_deploy",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X11",
+   "requirement": "[v0.3] Retired agent's dependency edges are ENDED (history kept), shared components stop counting it; restore re-activates.",
+   "implementation": "retire D14; restore_agent",
+   "tests": "tests/test_estate.py::test_dependency_edges_are_ended_not_deleted_and_restore_reactivates_them",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X13",
+   "requirement": "[v0.3 hosting] Hosted profile: private per-session sandbox, in-process labelled runtime, capacity cap + TTL sweep, roles still enforced, no external access.",
+   "implementation": "aldw/hosted.py; ui/client.py",
+   "tests": "tests/test_hosted.py::test_hosted_sessions_are_isolated_and_cannot_use_each_others_keys; tests/test_hosted.py::test_hosted_capacity_cap_and_ttl_sweep; tests/test_hosted.py::test_hosted_sandbox_is_inprocess_and_labelled_and_enforces_roles",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X12",
+   "requirement": "[v0.3] Retiring a callee degrades its peers visibly (a2a_peer) without changing their business output; recorded as peer effect.",
+   "implementation": "retire D02/D16; runtime a2a",
+   "tests": "tests/test_estate.py::test_peer_call_degrades_visibly_when_callee_retired; tests/test_estate.py::test_stale_caller_of_retired_agent_does_not_create_phantom_dependency",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "AC45",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC46",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC47",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC48",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC49",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC50",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC51",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC52",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC53",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC54",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC55",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC56",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC57",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC58",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC59",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC60",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC61",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC62",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC63",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC64",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC65",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC66",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  },
+  {
+   "id": "AC67",
+   "requirement": "(text unavailable - not provided in workspace)",
+   "implementation": "-",
+   "tests": "-",
+   "actual_result": "SOURCE_MISSING",
+   "evidence_ref": "-",
+   "profile": "n/a",
+   "limitations": "AC45-AC53 from v0.1 review PDF; AC54-AC67 from GPT revalidation directive - neither available; not invented."
+  }
+ ]
+}

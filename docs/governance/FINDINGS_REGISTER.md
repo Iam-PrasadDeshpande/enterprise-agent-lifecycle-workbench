@@ -1,0 +1,56 @@
+# Findings register (F01-F38 + implementation review IR-xx)
+
+**Honesty note:** the original v0.1 review PDF and the GPT revalidation directive (F25-F38, AC54-AC67) were not available in the workspace. Their finding text is NOT reconstructed; those rows stay `OPEN_SOURCE_MISSING`. No finding is closed without evidence or an approved deferral.
+
+| ID | Title | Origin | Resolution / decision | Evidence | Status |
+|---|---|---|---|---|---|
+| F01 | Scope/effort of full implementation | Owner baseline s5 | Resolved by owner acceptance of full scope (D1) - not by scope reduction | OWNER_DECISION D1; full gates G0-G7 executed locally | OWNER_DECISION |
+| F02 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F03 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F04 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F05 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F06 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F07 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F08 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F09 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F10 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F11 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F12 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F13 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F14 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F15 | Workloads must be model-capable | Owner baseline s5 | Three model-capable workloads; live inference DEFERRED | runtime.execute_workload modes DETERMINISTIC/FIXTURE_MODEL/LIVE_MODEL(denied); tests AC40 | PARTIAL: LIVE model qualification DEFERRED_NOT_AUTHORIZED |
+| F16 | Actual MCP protocol implementation | Owner baseline s5 | Official MCP SDK server + client, tool-level enforcement | aldw/mcp_server.py; tests/test_live_stack.py (4 tests PASS) | CLOSED_LOCAL |
+| F17 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F18 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F19 | Public showcase approach | Owner baseline s5 | Replay-only bundle prepared; publication NOT performed (separate approval) | showcase/ + scripts/build_replay.py | PARTIAL: publication gated |
+| F20 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F21 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F22 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F23 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F24 | (text unavailable) | v0.1 Independent Review PDF | SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F25 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F26 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F27 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F28 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F29 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F30 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F31 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F32 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F33 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F34 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F35 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F36 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F37 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| F38 | (text unavailable) | GPT revalidation directive | SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented | none | OPEN_SOURCE_MISSING |
+| IR-01 | Scenario laboratory uses in-process simulated workers (not MCP protocol) | ALDW own review | Labelled INPROC in every result; real-process evidence is in tests/test_live_stack.py and scripts/e2e_api.py | tests/test_acceptance_b.py::test_scenario_laboratory_all_scenarios_pass | ACCEPTED_LIMITATION |
+| IR-02 | Evidence chain is tamper-evident only; SQLite file editable; no actor non-repudiation | ALDW own review | Documented; standalone verifier; head-pinning advice | AC36 | ACCEPTED_LIMITATION |
+| IR-03 | Tokens are local HMAC demo tokens, not OAuth/IdP; not MCP-spec authorization | ALDW own review | Documented in ADR-010; production would need IdP + RFC 8707/9728 | - | OPEN_FUTURE |
+| IR-04 | Persona API keys are demo identities; DEMO_APPROVAL labels everywhere | ALDW own review | No HUMAN_APPROVAL evidence exists | AC40 | ACCEPTED_LIMITATION |
+| IR-05 | Zero-known-consumers fallacy | ALDW own review | Scoped completeness, observed-only => UNKNOWN, brownout | AC14/X01 | CLOSED_LOCAL |
+| IR-06 | Business calendar simulated; no real observation window | ALDW own review | Labelled SIMULATED; policy close window | X04 | ACCEPTED_LIMITATION |
+| IR-07 | SQLite single-node; concurrency by BEGIN IMMEDIATE + resource locks + lease; not distributed | ALDW own review | Documented; no distributed atomicity claimed | AC25 | ACCEPTED_LIMITATION |
+| IR-08 | Research coverage incomplete (ISO, SAP, OTel, Streamlit docs unreadable; additional topics not researched) | ALDW own review | SOURCE_REGISTER access limitations | - | OPEN_RESEARCH |
+| IR-10 | Platforms (SAP, Salesforce, AI Foundation, AWS, GCP) are MODELLED; no tenant behaviour or vendor API was verified | ALDW own review | UI labels MODELLED / 'Live interfaces reached: 0'; adapters disabled | tests/test_acceptance_b.py::test_no_external_system_access_or_cloud_credentials_in_code | ACCEPTED_LIMITATION |
+| IR-11 | Advisor is a deterministic keyword planner, not an LLM; unrecognised questions fall back to an estate overview | ALDW own review | Documented; LLM planner DEFERRED_NOT_AUTHORIZED; same tool contract | tests/test_estate.py::test_advisor_is_deterministic_read_only_and_refuses_writes | ACCEPTED_LIMITATION |
+| IR-12 | UX review was performed by the implementer, not an independent UX specialist; no user testing | ALDW own review | docs/reviews/UX_EXPERT_REVIEW.md discloses this | - | OPEN_REVIEW |
+| IR-09 | Reference app (finance-reconciliation-agent.streamlit.app) rendered only a loading spinner when fetched; no visual parity claimed | ALDW own review | Neutral enterprise theme used | - | ACCEPTED_LIMITATION |

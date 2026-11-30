@@ -1,0 +1,14 @@
+artifacts/*
+!artifacts/.gitkeep
+__pycache__/
+.pytest_cache/
+.env
+artifacts/pytmp
+*.db
+*.db-wal
+*.db-shm
+*.key
+*.users.json
+.streamlit/secrets.toml
+.playwright-mcp/
+out/
