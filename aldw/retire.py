@@ -6,7 +6,7 @@ from __future__ import annotations
 import hashlib, json, os, shutil, time, uuid
 from pathlib import Path
 from . import depgraph as dg
-from . import runtime, identity
+from . import runtime, identity, cleanup, notice, delegation, incident, handover
 from .domain import Denied
 from .enforce import authorize, authorize_identity, admit_agent_invocation, issue_token, revoke_grant, replay_token
 from .lifecycle import transition, has_role, klass, ENGINE
@@ -150,7 +150,7 @@ def build_plan(store, scope_type, target, reason="", replacement=None, ret_id=No
             "recovery": "Resume via RECOVERY_REQUIRED; irreversible steps (D11,D12) require restoration workflow, not rollback."}
     plan["blockers"] = blockers
     if scope_type == "AGENT":
-        plan["identity_effects"] = identity.preview(store, target)      # what the retirement does to each SAP / Entra / MCP entitlement (simulated ledger)
+        plan["identity_effects"] = identity.preview(store, target); plan["cleanup_effects"] = cleanup.preview(store, target); plan["delegation_audit"] = delegation.audit(store, target)      # what the retirement does to each SAP / Entra / MCP entitlement (simulated ledger)
     return plan
 
 def fingerprint(store, ret):
@@ -378,7 +378,8 @@ def step_impl(store, rid, step, env, actor):
             if d["disposition"] == "REVOKE_AGENT_GRANT" and c and c["data"].get("grant") and c["data"].get("owner_agent") == ret["target"] and store.data("grant", c["data"]["grant"])["status"] == "ACTIVE":
                 revoke_grant(store, c["data"]["grant"], f"retirement {rid} dedicated principal", security=False); extra.append(c["data"]["grant"])
         idr = identity.revoke_for_retirement(store, ret["target"], rid)
-        return {"grant_revoked": ident["grant"], "dedicated_principals_revoked": extra, "shared_platform_credentials": "NOT touched (shared)", "irreversible": "new grant required for restoration", "identity": idr}
+        cl = cleanup.execute(store, ret["target"], rid, "D11", plan)
+        return {"grant_revoked": ident["grant"], "dedicated_principals_revoked": extra, "shared_platform_credentials": "NOT touched (shared)", "irreversible": "new grant required for restoration", "identity": idr, "cleanup": cl}
     if step == "D12":
         out = {}
         for d in deps:
@@ -406,7 +407,7 @@ def step_impl(store, rid, step, env, actor):
                 if d["disposition"] in ("DISABLE", "REVOKE_AGENT_GRANT"): store.update("component", d["component"], operational="DISABLED" if d["disposition"] == "DISABLE" else "REVOKED")
             store.put("archive", f"ARCH-{ret['target']}", {"id": f"ARCH-{ret['target']}", "agent_id": ret["target"], **arch, "legal_hold": hold, "archived_sim": store.now().isoformat(),
                                                          "state": "ARCHIVED", "synthetic": True}) if not store.get("archive", f"ARCH-{ret['target']}") else None
-            return {**arch, "deleted": 0, "legal_hold_retained": hold}
+            return {**arch, "deleted": 0, "legal_hold_retained": hold, "cleanup": cleanup.execute(store, ret["target"], rid, "D13", plan)}
         return {"skipped": "no artifact disposition for this scope"}
     if step == "D14":
         if st == "AGENT":
@@ -426,7 +427,9 @@ def step_impl(store, rid, step, env, actor):
             for e in dg.edges(store):
                 if e["source_resource_id"] == ret["target"] or e["target_resource_id"] == ret["target"]:
                     store.update("dependency", e["id"], lifecycle_state="ENDED", ended_by=rid, ended_at=store.now().isoformat()); ended.append(e["id"])
-        return {"registry": "non-discoverable; history retained", "dependency_edges_ended": len(ended), "edges_retained_for_history": True}
+        out14 = {"registry": "non-discoverable; history retained", "dependency_edges_ended": len(ended), "edges_retained_for_history": True}
+        if st == "AGENT": out14["cleanup"] = cleanup.execute(store, ret["target"], rid, "D14", plan)
+        return out14
     if step == "D15":
         res = []
         def probe(path, fn):
@@ -446,6 +449,7 @@ def step_impl(store, rid, step, env, actor):
                 raise Denied("QUEUE_REJECTED")
             if deps: probe("scheduler-queue", sched)
             for r_ in identity.probes(store, a): res.append(r_)
+            for r_ in cleanup.probes(store, a): res.append(r_)
             tok = replay_token(store, ret["probe_jti"])
             probe("cached-agent-token@tool-layer", lambda: authorize(store, tok, tool="get_purchase_orders", layer="PROBE"))
             if env.mcp_url: probe("cached-agent-token@mcp-protocol", lambda: runtime.MCPTools(env.mcp_url, tok, "-").call("get_purchase_orders", {}))
@@ -507,6 +511,7 @@ def run(store, actor, rid, env, *, max_steps=None):
             for a in ret["approvals"]:
                 ap = store.data("approval", a)
                 if ap["status"] != "ACTIVE" or ap["expires"] < store.now().timestamp() or ap["plan_hash"] != ret["plan_hash"]: raise Denied("APPROVAL_INVALID", a)
+            notice.enforce(store, ret)                                          # opt-in consumer notice window (simulated calendar)
             store.lock(sorted(plan["scope"]["resources"]), rid)               # resource-level locks (conflicting ops rejected)
             for a in ret["approvals"]: store.update("approval", a, status="CONSUMED", consumed=True)
             transition(store, "retirement", rid, "EXECUTING", ENGINE)
@@ -559,7 +564,9 @@ def run(store, actor, rid, env, *, max_steps=None):
 
 def _recovery(store, rid):
     s = store.data("retirement", rid)["state"]
-    if s in ("EXECUTING", "VERIFYING"): transition(store, "retirement", rid, "RECOVERY_REQUIRED", ENGINE)
+    if s in ("EXECUTING", "VERIFYING"):
+        transition(store, "retirement", rid, "RECOVERY_REQUIRED", ENGINE)
+        incident.auto_from_retirement(store, rid)                        # recorded for post-incident review; does not block closure
 
 def _reopen(store, rid, env, err):
     """Brownout surprise / stale evidence: restore admission (reversible), release locks, invalidate approvals, reassess."""
@@ -606,6 +613,11 @@ def close(store, actor, rid, env):
         c("C10", "no residual (orphaned) permission remains for the retired agent", not resid, [r["id"] for r in resid] or "none")
         bad = identity.survivors_ok(store, tgt)
         c("C11", "shared identities still usable by surviving consumers", not bad, bad or "intact")
+        cres = cleanup.residual(store, tgt)
+        dres = delegation.residual(store, tgt); inc = incident.blocking(store, tgt)
+        c("C14", "no active agent-to-agent delegation chain through the retired agent remains", not dres, dres or "none")
+        c("C15", "no open incident (person- or signal-opened) against the retired agent", not inc, inc or "none")
+        c("C13", "every dedicated cleanup item (memory, S3, credentials, gateway, registries, Portkey, eval suite) reached its terminal state and was verified", not cres, [r["id"] for r in cres] or "all verified")
         so = identity.signoff_state(store, rid)
         c("C12", "joint IT and business sign-off (when required)", so is None or bool(so.get("business") and so.get("it")), "not required" if so is None else {k: (so[k] or {}).get("by") for k in ("business", "it")})
     shared_ok = all(store.data("component", d["component"])["lifecycle_state"] == "ACTIVE" for d in ret["plan"]["dispositions"] if d["disposition"] in ("RETAIN", "DETACH_AGENT", "REVIEW_FOR_RETIREMENT") and store.get("component", d["component"]) and d["ownership"] in ("SHARED", "SHARED/EXTERNAL", "EXTERNAL"))
@@ -638,6 +650,7 @@ def close(store, actor, rid, env):
         store._c().execute("INSERT OR REPLACE INTO steps VALUES(?,?,?,?,?,?,?,?)", (rid, s, [x for x, _ in STEPS].index(s), "DONE", s, canon({"closure": cid, "candidates": cands}), 1, store.now().isoformat()))
     transition(store, "retirement", rid, "COMPLETED", ENGINE)
     store.unlock(rid)
+    if st == "AGENT": handover.build(store, rid)                               # retirement report + successor manifest
     store.event(op=rid, actor=actor["name"], role="INDEPENDENT_VALIDATOR", resource=tgt, action="CLOSURE_ACCEPTED", klass=klass(actor), extra={"closure": cid, "candidates": cands})
     return store.data("closure_evidence", cid)
 

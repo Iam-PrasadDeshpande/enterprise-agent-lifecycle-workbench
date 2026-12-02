@@ -38,6 +38,11 @@ def test_production_requires_all_validation_gates(world):
         L.record_gate(world, "AX01", "security_review", actor("owner.finance"))
     for g, who in [("validation_passed", "validator.indep"), ("security_review", "sec.reviewer"), ("architecture_review", "arch.reviewer"), ("business_approval", "owner.finance")]:
         L.record_gate(world, "AX01", g, actor(who))
+    with pytest.raises(Denied) as e:                      # signal gate (added in v0.4): all four human gates pass but no promotion-ready telemetry exists
+        L.transition(world, "agent", "AX01", "PRODUCTION", actor("change.approver"))
+    assert e.value.code == "PROMOTION_BLOCKED"
+    from aldw import telemetry
+    telemetry.seed_agent(world, "AX01", profile="healthy")
     L.transition(world, "agent", "AX01", "PRODUCTION", actor("change.approver"))
     assert world.data("agent", "AX01")["lifecycle_state"] == "PRODUCTION"
 

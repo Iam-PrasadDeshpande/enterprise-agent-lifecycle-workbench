@@ -13,6 +13,15 @@ def has_role(actor, *roles): return bool(set(actor.get("roles", [])) & set(roles
 def klass(actor): return "DEMO_APPROVAL" if actor.get("demo", True) else "HUMAN_APPROVAL"
 
 def transition(store: Store, kind: str, id: str, to: str, actor: dict, *, reason: str = "", ctx=None):
+    try:
+        return _transition(store, kind, id, to, actor, reason=reason, ctx=ctx)
+    except Denied as e:
+        if e.code == "PROMOTION_BLOCKED":      # the rejected transaction rolled back its own events: persist the refusal as evidence
+            store.event(actor=actor["name"], resource=id, action="TRANSITION PILOT->PRODUCTION", result=f"REJECTED:PROMOTION_BLOCKED:{e.msg}", klass="SYNTHETIC_FIXTURE")
+        raise
+
+
+def _transition(store: Store, kind: str, id: str, to: str, actor: dict, *, reason: str = "", ctx=None):
     sm, fld = SMS[kind], STATE_FIELD[kind]
     with store.tx():
         o = store.get(kind, id)
@@ -32,6 +41,9 @@ def transition(store: Store, kind: str, id: str, to: str, actor: dict, *, reason
             if missing:
                 store.event(actor=actor["name"], resource=id, action=f"TRANSITION {cur}->{to}", result=f"REJECTED:GATES_MISSING:{missing}")
                 raise Denied("GATES_MISSING", ",".join(missing))
+            if (cur, to) == ("PILOT", "PRODUCTION"):          # signal-driven gate: IN ADDITION to the four human gates
+                from . import signals
+                signals.promotion_gate(store, id, actor)
         before = {fld: cur}
         o["data"][fld] = to
         o["data"].setdefault("history", []).append({"from": cur, "to": to, "by": actor["name"], "at": store.now().isoformat(), "reason": reason})

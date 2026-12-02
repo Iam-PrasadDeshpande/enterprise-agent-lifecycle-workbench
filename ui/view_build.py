@@ -2,6 +2,7 @@
 import pandas as pd
 import streamlit as st
 import common as U
+import view_ops as VO
 from content import STATES, ROLE_PERSONA
 
 GATES = [("validation_passed", "INDEPENDENT_VALIDATOR", "Validation / evaluation passed"), ("security_review", "SECURITY_REVIEWER", "Security review"),
@@ -42,7 +43,7 @@ def render():
     agent = next(a for a in (U.get("/agents") or []) if a["id"] == aid)
     st.markdown(f"### {aid} · {agent['agent_name']}")
     lifecycle_bar(agent["lifecycle_state"])
-    t1, t2, t3, t4 = st.tabs(["Overview", "Gates & transitions", "Deployments & operations", "Onboard a new agent"])
+    t1, t2, t3, t4, t5 = st.tabs(["Overview", "Gates & transitions", "Deployments & operations", "Onboard a new agent", "Operations & economics"])
     with t1:
         fp = U.get(f"/agents/{aid}/footprint")
         U.kpis([("Technology", fp["technology_label"]), ("Host platform", fp["host_platform"].replace("PLT-", "")), ("Dedicated", len(fp["dedicated"])), ("Shared", len(fp["shared"])), ("Dependants", len(fp["inbound_consumers"]))])
@@ -63,6 +64,7 @@ def render():
                 if U.api("POST", f"/agents/{aid}/gate", {"gate": g}, role=role) is not None:
                     U.refresh(); st.rerun()
         U.action_panel("Each gate needs its own role; transitions need the role shown per edge.", "Defined transition; PRODUCTION needs all four gates.", "lifecycle_state changes and an evidence event is written.")
+        VO.promotion_box(aid, agent["lifecycle_state"])
         st.markdown("**Advance the lifecycle**")
         opts = NEXT.get(agent["lifecycle_state"], [])
         if not opts:
@@ -107,4 +109,6 @@ def render():
                 st.session_state.reg_note = f"Registered {r['id']} in state {r['state']}. It is now selected above: pass its gates, deploy and later retire it."
                 U.refresh()
                 st.rerun()                               # re-render so the new agent is in the lists immediately
+    with t5:
+        VO.agent_tab(aid)
     U.footer()

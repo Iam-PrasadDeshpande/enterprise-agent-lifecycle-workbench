@@ -5,12 +5,13 @@ import streamlit as st
 import common as U
 import diagrams as D
 import view_identity as VI
+import view_ops as VO
 from content import PRESETS
 
 
 def render():
     U.header("OPERATE", "Operate — run, simulate, observe, assure")
-    t1, t2, t3, t4, t5 = st.tabs(["Run agents & workers", "Hands-on simulations", "Dependencies & platforms", "Evidence & assurance", "Identity & permissions"])
+    t1, t2, t3, t4, t5, t6 = st.tabs(["Run agents & workers", "Hands-on simulations", "Dependencies & platforms", "Evidence & assurance", "Identity & permissions", "Portfolio economics"])
     with t1:
         runs()
     with t2:
@@ -21,6 +22,8 @@ def render():
         assurance()
     with t5:
         VI.render()
+    with t6:
+        VO.portfolio_tab()
     U.footer()
 
 
@@ -127,6 +130,4 @@ def assurance():
         else:
             st.warning("Run scripts/build_matrix.py to generate the matrix.")
     with t3:
-        p = U.DOCS / "governance" / "FINDINGS_REGISTER.csv"
-        if p.exists():
-            st.dataframe(pd.read_csv(p), use_container_width=True, hide_index=True)
+        VO.findings_panel()

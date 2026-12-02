@@ -345,7 +345,7 @@ def impact_preview_hybrid(s, env, r):
 
 
 def full_lifecycle_new_agent(s, env, r):
-    from . import onboard
+    from . import onboard, telemetry
     aid = onboard.register_agent(s, actor("agent.owner"), "Travel Policy Assistant", "CUSTOM_AIF", "Answers travel policy questions", "LOW")
     r.check("registered as PROPOSED", "PROPOSED", s.data("agent", aid)["lifecycle_state"])
     r.denies("deploy before gates", "AGENT_NOT_READY", lambda: onboard.deploy_agent(s, actor("exec.operator"), env.adapter, aid))
@@ -356,6 +356,8 @@ def full_lifecycle_new_agent(s, env, r):
     L.transition(s, "agent", aid, "PILOT", actor("change.approver"))
     for g, who in [("architecture_review", "arch.reviewer"), ("business_approval", "owner.finance")]:
         L.record_gate(s, aid, g, actor(who))
+    r.denies("PRODUCTION blocked by the signal gate: no promotion-ready telemetry yet (all four human gates passed)", "PROMOTION_BLOCKED", lambda: L.transition(s, "agent", aid, "PRODUCTION", actor("change.approver")))
+    telemetry.seed_agent(s, aid, profile="healthy")          # synthetic pilot telemetry that meets the promotion criteria
     L.transition(s, "agent", aid, "PRODUCTION", actor("change.approver"))
     dep = onboard.deploy_agent(s, actor("exec.operator"), env.adapter, aid)
     ops = issue_token(s, "ID-OPS")

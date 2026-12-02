@@ -2,7 +2,7 @@
 organization's AI Foundation, hybrid SAP+AWS, hybrid SAP+GCP), their dedicated and shared components, and the
 footprint analysis used by the cockpit. Everything here is a SYNTHETIC model - no real platform is contacted."""
 from __future__ import annotations
-from . import depgraph as dg, finance, identity
+from . import depgraph as dg, finance, identity, cleanup
 from .store import Store
 
 TECH_LABEL = {"SAP": "SAP-specific", "SALESFORCE": "Salesforce-specific", "CUSTOM_AIF": "Custom on AI Foundation",
@@ -131,6 +131,7 @@ def provision_agent(s: Store, A, aid: str, spec: dict, *, state="PRODUCTION", ve
     if spec.get("peer"):
         A(aid, "INVOKES", spec["peer"])
     identity.provision(s, aid, spec, owner)
+    cleanup.provision(s, aid, spec)
     for v in versions:
         vid, did = f"AV-{aid}-{v}", f"DEP-{aid}-{v}"
         s.put("agent_version", vid, {"id": vid, "agent_id": aid, "version": v, "prompt_version": f"prompt-{aid}-{v}", "model_binding": "fixture-model/1 (live inference DEFERRED_NOT_AUTHORIZED)",

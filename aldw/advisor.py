@@ -4,7 +4,7 @@ write intents are answered with the read-only impact and a pointer to the govern
 `plan_for` later (DEFERRED_NOT_AUTHORIZED); the tool contract and refusal rules would stay the same."""
 from __future__ import annotations
 import re
-from . import depgraph as dg, estate, retire as R, scenarios
+from . import depgraph as dg, estate, retire as R, scenarios, signals as SG, ops as OPS
 from .store import Store
 
 WRITE_WORDS = re.compile(r"\b(retire|decommission|revoke|delete|remove|stop|shut ?down|approve|execute|run the retirement|purge|disable)\b", re.I)
@@ -44,7 +44,13 @@ def t_last_consumers(s, **_):
 
 def t_scenarios(s, **_): return scenarios.CATALOG
 
-TOOLS = {"estate.list_agents": ("List agents with technology/platform/state", t_list_agents), "estate.footprint": ("Dedicated vs shared components and dependants of an agent", t_footprint),
+def t_signals(s, types=None, **_):
+    return [x for x in SG.evaluate(s) if not types or x["type"] in types]
+
+def t_portfolio(s, **_): return OPS.portfolio(s)
+
+TOOLS = {"ops.signals": ("Lifecycle signals (recommendations with evidence; read-only)", t_signals), "ops.portfolio": ("Portfolio economics (synthetic telemetry)", t_portfolio),
+         "estate.list_agents": ("List agents with technology/platform/state", t_list_agents), "estate.footprint": ("Dedicated vs shared components and dependants of an agent", t_footprint),
          "impact.preview": ("Read-only what-if retirement plan (no side effects)", t_impact), "platform.agents": ("Agents running on or using a platform", t_platform_agents),
          "component.consumers": ("Who consumes a component", t_component_consumers), "estate.last_consumers": ("Agents that are the last known consumer of a shared component", t_last_consumers),
          "scenario.catalog": ("Hands-on simulations available", t_scenarios)}
@@ -63,6 +69,12 @@ def plan_for(s: Store, q: str) -> dict:
     ql = q.lower(); ids = _agent_ids(s, q)
     plats = sorted({v for k, v in PLATFORM_WORDS.items() if re.search(rf"\b{re.escape(k)}\b", ql)})
     write = bool(WRITE_WORDS.search(q))
+    if re.search(r"retirement candidate|deprecat|low usage|unused|underused", ql) and not ids:
+        return {"intent": "RETIREMENT_CANDIDATES", "steps": [("ops.signals", {"types": ["DEPRECATION_CANDIDATE"]})], "write": write, "next": {"space": "operate", "stage": None}}
+    if re.search(r"budget|overspend|cost overrun|breach", ql) and not ids:
+        return {"intent": "BUDGET_BREACH", "steps": [("ops.signals", {"types": ["BUDGET_ALERT"]}), ("ops.portfolio", {})], "write": write, "next": {"space": "operate", "stage": None}}
+    if re.search(r"end[- ]of[- ]life|\beol\b|model preset|sunset", ql) and not ids:
+        return {"intent": "MODEL_EOL", "steps": [("ops.signals", {"types": ["MODEL_EOL"]})], "write": write, "next": {"space": "operate", "stage": None}}
     if ids and (write or "what happens" in ql or "impact" in ql or "shared" in ql or "depend" in ql or "retir" in ql):
         a = ids[0]
         return {"intent": "AGENT_RETIREMENT_IMPACT", "steps": [("estate.footprint", {"agent_id": a}), ("impact.preview", {"scope": "AGENT", "target": a})], "agent": a, "write": write,
@@ -121,6 +133,18 @@ def _answer(s, plan, res):
         else:
             lines.append("- **No blockers** at this moment.")
         return "\n".join(lines)
+    if i == "RETIREMENT_CANDIDATES":
+        rows = res[0]
+        return ("Retirement (deprecation) candidates - **recommendations only**; a human must propose DEPRECATED through the lifecycle gates:\n" +
+                ("\n".join(f"- **{x['agent']}**: " + "; ".join(x["reasons"]) for x in rows) if rows else "- none under the current thresholds."))
+    if i == "BUDGET_BREACH":
+        rows, port = res
+        names = {r["id"]: r for r in port["rows"]}
+        return ("Agents at or above their budget alert threshold:\n" + ("\n".join(f"- **{x['agent']}** ({names[x['agent']]['name']}): " + "; ".join(x["reasons"]) for x in rows) if rows else "- none."))
+    if i == "MODEL_EOL":
+        rows = res[0]
+        return ("Agents depending on a model preset that reaches end-of-life inside the horizon (found through the dependency graph):\n" +
+                ("\n".join(f"- **{x['agent']}**: {x['reasons'][0]} -> {x['recommendation']}" for x in rows) if rows else "- none."))
     if i == "LAST_CONSUMERS":
         rows = res[0]
         return "Agents that are the last known consumer of a shared component:\n" + ("\n".join(f"- {r['agent']} → {r['component']}" for r in rows) if rows else "- none (every shared component has at least one other consumer).")

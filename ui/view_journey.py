@@ -3,6 +3,7 @@ import json
 import pandas as pd
 import streamlit as st
 import common as U
+import view_ops as VO
 import diagrams as D
 from content import JOURNEY, PRESETS, STATES
 
@@ -199,6 +200,8 @@ def stage2():
                     if U.api("POST", f"/retirements/{rid}/approve", role=role) is not None:
                         U.refresh(); st.rerun()
     st.caption("Approvals bind to the plan hash, scope and policy version, expire, and become stale if dependencies change. All approvals here are DEMO_APPROVAL.")
+    if ret["scope_type"] == "AGENT":
+        VO.notice_panel(rid, ret["target"], ret["state"])
     if ret["state"] == "APPROVED":
         st.success("Plan APPROVED.")
         U.next_button(2)
@@ -283,6 +286,7 @@ def stage3():
     U.df(rows)
     if ret["state"] in ("VERIFYING", "COMPLETED"):
         st.success("Execution reached verification.")
+        VO.cleanup_panel(aid)
         U.next_button(3)
     U.last_action_note()
     U.footer()
@@ -322,6 +326,7 @@ def stage4():
             st.warning("Peer effects (expected): " + "; ".join(f"{a}: {v['before']} → {v['after']}" for a, v in pe.items()))
         else:
             st.caption("No peer-call effects.")
+    VO.cleanup_panel(aid)
     st.markdown("#### Are the shared platform components still ACTIVE?")
     plan = ret["plan"]
     comps = {c["id"]: c for c in (U.get("/components") or [])}
@@ -348,7 +353,9 @@ def stage4():
 CRIT = [("C1", "All execution steps D01–D16 done"), ("C2", "Every probed path denied the retired agent"), ("C3", "Survivors identical to baseline"), ("C4", "No unresolved finance obligations"),
         ("C5", "Agent's own grant revoked"), ("C6", "Archive digest recorded"), ("C7", "Completed accounting effects unchanged"), ("C8", "Shared components retained and ACTIVE"),
         ("C9", "Closed by an independent validator, not the executor"), ("C10", "No residual (orphaned) permission remains for the retired agent"),
-        ("C11", "Shared identities still usable by surviving consumers"), ("C12", "Joint IT and business sign-off (when required)")]
+        ("C11", "Shared identities still usable by surviving consumers"), ("C12", "Joint IT and business sign-off (when required)"),
+        ("C13", "Every dedicated cleanup item (memory, S3, credentials, gateway, registries, Portkey, eval suite) terminal and verified"),
+        ("C14", "No active agent-to-agent delegation chain through the retired agent remains"), ("C15", "No open incident against the retired agent")]
 
 
 def stage5():
@@ -380,6 +387,9 @@ def stage5():
             U.df([{"id": c["id"], "criterion": c["criterion"], "met": "✅" if c["met"] else "❌", "evidence": str(c["evidence"])[:90]} for c in clo["criteria"]])
             st.markdown("**Residual risks**")
             st.markdown("\n".join(f"- {r}" for r in clo["residual_risks"]))
+        if ret["scope_type"] == "AGENT":
+            VO.report_panel(rid)
+            VO.incident_panel(ret["target"])
         st.markdown("#### What changed")
         plan = ret["plan"]
         comps = {c["id"]: c for c in (U.get("/components") or [])}

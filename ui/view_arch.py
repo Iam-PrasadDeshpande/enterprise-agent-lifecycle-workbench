@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 import common as U
 import diagrams as D
+import view_ops as VO
 from content import LANES, PLATFORM_COLOR, PRESETS
 
 
@@ -147,7 +148,7 @@ def reference():
     def csv(n):
         p = U.DOCS / "research" / n
         return pd.read_csv(p) if p.exists() else None
-    t1, t2, t3 = st.tabs(["Source register", "Claim traceability", "LinkedIn coverage"])
+    t1, t2, t3, t4 = st.tabs(["Source register", "Claim traceability", "LinkedIn coverage", "Industry practices & sources"])
     with t1:
         d = csv("SOURCE_REGISTER.csv")
         if d is not None:
@@ -161,4 +162,6 @@ def reference():
         d = csv("LINKEDIN_COVERAGE_MATRIX.csv")
         if d is not None:
             st.dataframe(d, use_container_width=True, hide_index=True)
+    with t4:
+        VO.practices_tab()
     U.footer()

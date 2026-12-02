@@ -6,7 +6,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel
 from . import retire as R, depgraph as dg, lifecycle as L, runtime, evidence, scenarios, finance, onboard, advisor
 from . import estate as estate_mod
-from . import consistency, identity as ID
+from . import consistency, identity as ID, ops as OPS, signals as SG, cleanup as CL, notice as NT, delegation as DG, incident as IN, handover as HO
 from .domain import Denied, SMS, ROLES
 from .enforce import issue_token
 from .seed import PERSONAS, seed
@@ -390,6 +390,90 @@ def create_app(db_path, mode="INPROC", mcp_url=None) -> FastAPI:
             return {"result": "ACCEPTED", **ID.attempt_access(S, ent)}
         except Denied as e:
             return {"result": "REJECTED", "code": e.code, "msg": e.msg, "execution": ID.EXECUTION}
+
+    # ---------------------------------------------------------------- operations & economics (SYNTHETIC_FIXTURE telemetry; signals are recommendations only)
+    @app.get("/ops/portfolio")
+    def ops_portfolio(u=Depends(me)): return OPS.portfolio(S)
+
+    @app.get("/ops/agent/{agent}")
+    def ops_agent(agent: str, u=Depends(me)):
+        S.data("agent", agent); return OPS.agent_view(S, agent)
+
+    @app.get("/ops/signals")
+    def ops_signals(u=Depends(me)): return {"signals": SG.evaluate(S), "config_version": SG.config_version(S), "thresholds": SG.config(S), "note": SG.NOTE}
+
+    @app.post("/ops/evaluate")
+    def ops_evaluate(u=Depends(me)):
+        sigs = SG.evaluate(S); return {"signals": len(sigs), "config_version": SG.config_version(S)}
+
+    @app.get("/ops/config")
+    def ops_config_get(u=Depends(me)):
+        from . import ops_config as C
+        return {"version": SG.config_version(S), "thresholds": SG.config(S), "defaults": C.DEFAULTS, "descriptions": {k: v[4] for k, v in C.THRESHOLDS.items()}, "history": S.data("ops_config", "active")["history"],
+                "platform_min_sdk": C.PLATFORM_MIN_SDK, "catalogue": C.MODEL_CATALOGUE, "designed": C.DESIGNED, "evidence_class": C.EVIDENCE_CLASS}
+
+    class Thr(BaseModel):
+        key: str
+        value: float
+
+    @app.post("/ops/config")
+    def ops_config_set(b: Thr, u=Depends(me)): return SG.set_threshold(S, u, b.key, b.value)
+
+    @app.get("/cleanup/{agent}")
+    def cleanup_view(agent: str, u=Depends(me)):
+        S.data("agent", agent); return {"agent": agent, "items": CL.view(S, agent), "preview": CL.preview(S, agent), "execution": CL.EXECUTION,
+                                        "note": "simulated cleanup in the local ledger; no AWS / S3 / Portkey / gateway system is contacted"}
+
+    # ---------------------------------------------------------------- retirement practices: notice, delegation chains, incidents, report
+    @app.get("/notice/{agent}/usage")
+    def nt_usage(agent: str, u=Depends(me)):
+        S.data("agent", agent); return NT.usage_report(S, agent)
+
+    @app.get("/retirements/{rid}/notice")
+    def nt_state(rid: str, u=Depends(me)): return NT.state(S, rid)
+
+    class NoticeIn(BaseModel):
+        days: int | None = None
+
+    @app.post("/retirements/{rid}/notice")
+    def nt_issue(rid: str, b: NoticeIn, u=Depends(me)): return NT.issue(S, u, rid, b.days)
+
+    class Reason(BaseModel):
+        reason: str
+
+    @app.post("/retirements/{rid}/notice/waive")
+    def nt_waive(rid: str, b: Reason, u=Depends(me)): return NT.waive(S, u, rid, b.reason)
+
+    @app.get("/chains/{agent}")
+    def chains(agent: str, u=Depends(me)):
+        S.data("agent", agent); return DG.audit(S, agent)
+
+    class IncIn(BaseModel):
+        agent: str
+        title: str = ""
+        severity: str = "MEDIUM"
+        from_signal: bool = False
+
+    @app.get("/incidents")
+    def inc_list(u=Depends(me)): return S.list("incident")
+
+    @app.post("/incidents")
+    def inc_open(b: IncIn, u=Depends(me)): return IN.from_signal(S, u, b.agent) if b.from_signal else IN.open_incident(S, u, b.agent, b.title, b.severity)
+
+    class Review(BaseModel):
+        review: str
+
+    @app.post("/incidents/{iid}/resolve")
+    def inc_resolve(iid: str, b: Review, u=Depends(me)): return IN.resolve(S, u, iid, b.review)
+
+    @app.get("/retirements/{rid}/report")
+    def ret_report(rid: str, u=Depends(me)): return HO.get(S, rid)
+
+    class Lesson(BaseModel):
+        text: str
+
+    @app.post("/retirements/{rid}/report/lesson")
+    def ret_lesson(rid: str, b: Lesson, u=Depends(me)): return HO.add_lesson(S, u, rid, b.text)
 
     @app.get("/finance/tools")
     def ft(u=Depends(me)): return finance.TOOL_NAMES

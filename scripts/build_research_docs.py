@@ -97,6 +97,8 @@ with open(R / "LINKEDIN_COVERAGE_MATRIX.csv", "w", newline="", encoding="utf8") 
 
 # ---------------- findings register
 MISSING_REVIEW = "SOURCE_MISSING: ALDW v0.1 Independent Architecture Review PDF not present in workspace; finding text unavailable - not invented"
+SRC_REVIEW = "docs/reviews/source/ALDW_v0.1_Independent_Architecture_Review.pdf"
+SRC_DIR = "docs/reviews/source/GPT_revalidation_directive.pdf"
 MISSING_DIR = "SOURCE_MISSING: GPT revalidation directive (F25-F38 / AC54-AC67) not provided; finding text unavailable - not invented"
 F = []
 known = {"F01": ("Scope/effort of full implementation", "Resolved by owner acceptance of full scope (D1) - not by scope reduction", "OWNER_DECISION D1; full gates G0-G7 executed locally", "OWNER_DECISION"),
@@ -127,11 +129,14 @@ IR = [
  ("IR-09", "Reference app (finance-reconciliation-agent.streamlit.app) rendered only a loading spinner when fetched; no visual parity claimed", "ALDW own review", "Neutral enterprise theme used", "-", "ACCEPTED_LIMITATION"),
 ]
 for r in IR: F.append([r[0], r[1], r[2], r[3], r[4], r[5]])
+for r in F:                                   # explicit source state + the path where the missing source is expected (never invented content)
+    miss = r[1] == "(text unavailable)"
+    r += ["SOURCE_MISSING" if miss else "ESTABLISHED", (SRC_DIR if r[2].startswith("GPT") else SRC_REVIEW) if miss else ""]
 with open(G / "FINDINGS_REGISTER.csv", "w", newline="", encoding="utf8") as fh:
-    w = csv.writer(fh); w.writerow(["finding_id", "title", "origin", "resolution / design decision", "implementation or test evidence", "status"]); w.writerows(F)
+    w = csv.writer(fh); w.writerow(["finding_id", "title", "origin", "resolution / design decision", "implementation or test evidence", "status", "source_state", "expected_source_path"]); w.writerows(F)
 md = ["# Findings register (F01-F38 + implementation review IR-xx)", "",
       "**Honesty note:** the original v0.1 review PDF and the GPT revalidation directive (F25-F38, AC54-AC67) were not available in the workspace. Their finding text is NOT reconstructed; those rows stay `OPEN_SOURCE_MISSING`. No finding is closed without evidence or an approved deferral.", "",
-      "| ID | Title | Origin | Resolution / decision | Evidence | Status |", "|---|---|---|---|---|---|"]
+      "| ID | Title | Origin | Resolution / decision | Evidence | Status | Source state | Expected source path |", "|---|---|---|---|---|---|---|---|"]
 md += [f"| {' | '.join(str(c).replace('|', '/') for c in r)} |" for r in F]
 (G / "FINDINGS_REGISTER.md").write_text("\n".join(md), encoding="utf8")
 print("research/governance registers written:", len(rows), len(T), len(F))

@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-02 02:06:40Z",
- "pytest": "68 passed, 10 warnings in 197.71s (0:03:17)",
+ "generated": "2026-12-02 14:09:40Z",
+ "pytest": "101 passed, 10 warnings in 322.29s (0:05:22)",
  "summary": {
-  "PASS": 62,
+  "PASS": 75,
   "FAIL": 0,
   "NOT_EXECUTED": 0,
   "SOURCE_MISSING": 23
@@ -613,6 +613,136 @@
    "requirement": "[stakeholder: identity lifecycle] Joint IT + business sign-off (role-bound, on verified evidence) plus independent validator before closure when opened; standard retirements unaffected.",
    "implementation": "identity.require_signoff/sign; closure C12",
    "tests": "tests/test_identity.py::test_joint_it_business_signoff_is_required_when_opened_and_role_bound; tests/test_identity.py::test_signoff_refused_before_verification_and_standard_retirements_unaffected; tests/test_identity.py::test_dedicated_scenario_passes_with_before_after_views",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X19",
+   "requirement": "[ops&economics] Findings & limits: every finding shows its text or an explicit styled SOURCE_MISSING state with the expected source path; a check fails when a finding has neither.",
+   "implementation": "aldw/findings.py; ui/view_ops.findings_panel; build_research_docs",
+   "tests": "tests/test_ops.py::test_findings_have_text_or_explicit_source_missing_marker; tests/test_ops.py::test_findings_check_fails_when_a_finding_has_neither_text_nor_marker",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X20",
+   "requirement": "[ops&economics] Telemetry contract: 90 simulated days x 15 agents (usage, tokens/cost, outcomes, SLOs, quality, safety, KPI), budgets, version lineage, model catalogue; deterministic (fixed seed), SYNTHETIC_FIXTURE, simulated business calendar.",
+   "implementation": "aldw/telemetry.py; aldw/ops_config.py",
+   "tests": "tests/test_ops.py::test_telemetry_contract_90_days_all_agents_and_derived_values; tests/test_ops.py::test_same_seed_gives_identical_telemetry_and_signals; tests/test_ops.py::test_business_calendar_weekends_and_close_window_shape_usage",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X21",
+   "requirement": "[ops&economics] Signal rules (PROMOTION_READY/BLOCKED, DEPRECATION_CANDIDATE, BUDGET_ALERT, SAFETY_REVIEW, SDK) behave exactly at their boundaries and emit nothing for healthy data.",
+   "implementation": "aldw/signals.py",
+   "tests": "tests/test_ops.py::test_deprecation_usage_rule_boundaries; tests/test_ops.py::test_deprecation_quality_and_value_rule_boundaries; tests/test_ops.py::test_deprecation_cost_rule_needs_two_consecutive_complete_months_over_budget; tests/test_ops.py::test_promotion_rule_each_criterion_and_boundary; tests/test_ops.py::test_budget_alert_month_to_date_and_early_month_rule; tests/test_ops.py::test_safety_and_sdk_rules_boundaries",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X22",
+   "requirement": "[ops&economics] The designed scenarios (low usage, cost overrun, quality drift, model end-of-life via the dependency graph, healthy high-value, safety, SDK) produce the expected signals and nothing else.",
+   "implementation": "aldw/signals.py compute_all/compute_eol",
+   "tests": "tests/test_ops.py::test_designed_scenarios_produce_the_expected_signals; tests/test_ops.py::test_model_eol_dependents_match_dependency_graph_and_lineage",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X23",
+   "requirement": "[ops&economics] Signals never change lifecycle state; PILOT->PRODUCTION additionally requires PROMOTION_READY (no existing gate weakened); threshold changes are role-bound, validated and recorded.",
+   "implementation": "lifecycle.transition; signals.promotion_gate/set_threshold",
+   "tests": "tests/test_ops.py::test_signals_never_change_lifecycle_state_or_write_transitions; tests/test_ops.py::test_pilot_to_production_refused_when_promotion_blocked_even_with_all_four_gates; tests/test_ops.py::test_promotion_gate_does_not_weaken_existing_gates; tests/test_ops.py::test_threshold_change_is_role_bound_validated_and_changes_signals",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X24",
+   "requirement": "[ops&economics] Retirement completeness: memory namespace, S3 artifact, credential-provider entry and secret, gateway target, agent/tool registries, Portkey key/preset, eval suite each cleaned, verified (D15) and evidenced; shared items detached; closure C13.",
+   "implementation": "aldw/cleanup.py; retire D11/D13/D14/D15/close",
+   "tests": "tests/test_ops.py::test_every_agent_has_dedicated_cleanup_items_and_shared_portkey_config; tests/test_ops.py::test_retirement_cleans_verifies_and_evidences_each_item_and_protects_shared; tests/test_ops.py::test_closure_blocked_when_a_cleanup_item_is_left_behind; tests/test_ops.py::test_new_agent_gets_cleanup_items_and_standard_retirement_still_closes",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X25",
+   "requirement": "[ops&economics] Signal evaluations and threshold changes are written to the hash-chained evidence log as SYNTHETIC_FIXTURE and the chain verifies.",
+   "implementation": "signals.evaluate; evidence.verify_chain",
+   "tests": "tests/test_ops.py::test_signal_evaluations_and_threshold_changes_are_hash_chained_evidence",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X26",
+   "requirement": "[ops&economics] API (portfolio, per-agent, config, cleanup) with server-side roles; advisor answers retirement-candidate, budget and model-EOL questions through the read-only typed tool contract.",
+   "implementation": "aldw/api.py /ops/*; aldw/advisor.py",
+   "tests": "tests/test_ops.py::test_ops_api_portfolio_chargeback_and_role_enforcement; tests/test_ops.py::test_advisor_answers_new_questions_read_only_with_trace",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X27",
+   "requirement": "[retirement practices] Closing an agent retirement generates a retirement report with lessons (role-bound), operating context and a machine-readable successor manifest, preserved with the evidence chain.",
+   "implementation": "aldw/handover.py; close()",
+   "tests": "tests/test_practices.py::test_closure_generates_report_and_successor_manifest_with_role_bound_lessons; tests/test_practices.py::test_practices_api_roles_and_flow",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X28",
+   "requirement": "[retirement practices] Opt-in consumer notice window: usage report, execution refused until the simulated notice period elapses, waiver only by the security reviewer with a reason.",
+   "implementation": "aldw/notice.py; retire.run",
+   "tests": "tests/test_practices.py::test_notice_window_blocks_execution_until_elapsed_or_waived_and_is_opt_in; tests/test_practices.py::test_notice_waiver_is_security_reviewer_only_and_needs_a_reason; tests/test_practices.py::test_practices_api_roles_and_flow",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X29",
+   "requirement": "[retirement practices] Delegation-chain audit (callers, callees, inherited reach, chains deeper than one hop) and closure criterion C14.",
+   "implementation": "aldw/delegation.py; closure C14",
+   "tests": "tests/test_practices.py::test_delegation_audit_finds_chains_inherited_reach_and_unmonitored_depth; tests/test_practices.py::test_closure_blocked_by_a_surviving_delegation_chain; tests/test_practices.py::test_practices_api_roles_and_flow",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X30",
+   "requirement": "[retirement practices] Incidents: role-bound, signal-sourced (human chooses), post-incident review note; person/signal incidents block closure (C15); engine-recorded failure incidents do not.",
+   "implementation": "aldw/incident.py; closure C15",
+   "tests": "tests/test_practices.py::test_incident_roles_signal_source_and_review_note; tests/test_practices.py::test_open_incident_blocks_closure_until_resolved_and_failures_are_recorded_not_blocking; tests/test_practices.py::test_practices_api_roles_and_flow",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X31",
+   "requirement": "[retirement practices] Industry/academic practices register is honest (excerpt-only evidence, no compliance claim, Stanford search result stated) and mapped to ALDW mechanisms.",
+   "implementation": "ui/practices.py; ui/view_ops.practices_tab",
+   "tests": "tests/test_practices.py::test_practices_register_is_honest_complete_and_mapped",
    "actual_result": "PASS",
    "evidence_ref": "artifacts/junit.xml (this run)",
    "profile": "LOCAL_FULL",

@@ -3,6 +3,7 @@ from __future__ import annotations
 from . import depgraph as dg
 from .identity import OWNER_BY_TECH
 from .estate import AGENTS, PLATFORMS, build_shared, provision_agent, comp
+from . import telemetry
 from .store import Store
 from .runtime import LocalSandboxAdapter
 
@@ -38,6 +39,7 @@ def seed(path: str, *, mode="INPROC", mcp_url=None, start=True) -> Store:
         provision_agent(s, A, aid, spec, versions=("V1", "V2") if aid == "A002" else ("V1",), owner=OWNER_BY_TECH[spec["tech"]])
     A("EXT-CLOSE", "CONSUMES", "A001")                 # period-close consumer of the accrual capability
     A("EXT-CLOSE", "READS_FROM", "COMP-ART-A001")      # ... and of its retained output artifact
+    telemetry.seed(s)                                  # synthetic operations & economics telemetry (SYNTHETIC_FIXTURE)
     s.set_meta("last_reconcile", s.now().isoformat())
     s.event(action="WORLD_SEEDED", klass="SYNTHETIC_FIXTURE", extra={"agents": len(AGENTS), "platforms": list(PLATFORMS), "note": "synthetic multi-platform estate; no SAP/cloud connection"})
     if start:

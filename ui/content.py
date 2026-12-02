@@ -69,6 +69,9 @@ PROMPT_CHIPS = [
     "Which agents use Salesforce?",
     "Which agents are the last consumer of a shared component?",
     "What happens if I retire A009?",
+    "Which agents are retirement candidates and why?",
+    "Which agents breach budget?",
+    "Which agents depend on a model preset reaching end-of-life?",
     "Show me the hands-on simulations",
 ]
 
