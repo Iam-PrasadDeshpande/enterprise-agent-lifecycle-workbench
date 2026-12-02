@@ -15,6 +15,7 @@ PRESETS = {
     "E": ("Hybrid SAP + GCP", "A014", "Shares SAP and GCP credentials. Dedicated GCP service account and Vertex endpoint are retired."),
     "F": ("Last consumer of a platform credential", "A008", "A008 is the last Salesforce agent after A006/A007: the credential becomes a retirement CANDIDATE, never auto-deleted."),
     "G": ("Finance close dependency", "A001", "SAP finance agent with an external period-close consumer and pending accrual obligation."),
+    "H": ("Cross-platform identity lifecycle", "A012", "Owner leaves (reassign + recertify, no retirement); retiring A012 revokes SAP/Entra/delegated/MCP access (simulated), keeps shared identities, and orphaned access blocks closure. See Operate → Identity & permissions."),
 }
 
 JOURNEY = [

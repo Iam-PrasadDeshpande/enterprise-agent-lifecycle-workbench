@@ -62,6 +62,11 @@ REQ = {
  "ALDW-X10": ("[v0.3] Development cycle: register (AGENT_OWNER) -> gates -> deploy (EXEC_OPERATOR) through the same service layer.", "aldw/onboard.py; api /agents/register"),
  "ALDW-X11": ("[v0.3] Retired agent's dependency edges are ENDED (history kept), shared components stop counting it; restore re-activates.", "retire D14; restore_agent"),
  "ALDW-X13": ("[v0.3 hosting] Hosted profile: private per-session sandbox, in-process labelled runtime, capacity cap + TTL sweep, roles still enforced, no external access.", "aldw/hosted.py; ui/client.py"),
+ "ALDW-X14": ("[stakeholder: identity lifecycle] Accountable owner leaves/changes role: ownership reassigned and access recertified (KEEP/REVOKE/REISSUE); agent is neither retired nor suspended; delegated access of the leaver is flagged and cannot be waved through.", "aldw/identity.py owner_event/reassign_owner/recertify; api /identity/*"),
+ "ALDW-X15": ("[stakeholder: identity lifecycle] Retirement revokes agent-specific SAP, Microsoft Entra (service principal, client credential, delegated consent) and MCP tool access in the synthetic ledger; every post-revocation access attempt is rejected (labelled SIMULATED_REVOCATION).", "retire D11/D15; identity.revoke_for_retirement/probes"),
+ "ALDW-X16": ("[stakeholder: identity lifecycle] Shared SAP/Entra identities are detached, never revoked, while surviving consumers remain; last consumer is kept and flagged for review.", "identity.revoke_for_retirement; closure C11"),
+ "ALDW-X17": ("[stakeholder: identity lifecycle] Undeclared residual access is detected after retirement and blocks closure (C10) until the security reviewer revokes it; no accept-the-risk path.", "identity.scan_residual/resolve_orphan; closure C10"),
+ "ALDW-X18": ("[stakeholder: identity lifecycle] Joint IT + business sign-off (role-bound, on verified evidence) plus independent validator before closure when opened; standard retirements unaffected.", "identity.require_signoff/sign; closure C12"),
  "ALDW-X12": ("[v0.3] Retiring a callee degrades its peers visibly (a2a_peer) without changing their business output; recorded as peer effect.", "retire D02/D16; runtime a2a"),
 }
 PROFILE = {"ALDW-X06": "LOCAL_FULL", "AC41": "LOCAL_FULL + REPLAY_SHOWCASE", "AC42": "LOCAL_FULL + REPLAY_SHOWCASE", "AC43": "LOCAL_FULL + REPLAY_SHOWCASE"}

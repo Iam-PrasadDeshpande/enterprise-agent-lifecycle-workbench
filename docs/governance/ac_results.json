@@ -1,8 +1,8 @@
 {
- "generated": "2026-11-30 04:46:28Z",
- "pytest": "57 passed, 10 warnings in 175.72s (0:02:55)",
+ "generated": "2026-12-02 02:06:40Z",
+ "pytest": "68 passed, 10 warnings in 197.71s (0:03:17)",
  "summary": {
-  "PASS": 57,
+  "PASS": 62,
   "FAIL": 0,
   "NOT_EXECUTED": 0,
   "SOURCE_MISSING": 23
@@ -432,7 +432,7 @@
    "id": "AC43",
    "requirement": "The public demo enforces isolation and resource limits.",
    "implementation": "api sc_run limit; session sanitising; replay-only profile",
-   "tests": "tests/test_acceptance_b.py::test_demo_sessions_are_isolated_and_limited; tests/test_hosted.py::test_hosted_sessions_are_isolated_and_cannot_use_each_others_keys; tests/test_hosted.py::test_hosted_capacity_cap_and_ttl_sweep",
+   "tests": "tests/test_acceptance_b.py::test_demo_sessions_are_isolated_and_limited; tests/test_hosted.py::test_hosted_sessions_are_isolated_and_cannot_use_each_others_keys; tests/test_hosted.py::test_hosted_capacity_cap_and_ttl_sweep; tests/test_hosted.py::test_hosted_reclaims_idle_sandboxes_at_capacity_but_never_active_ones",
    "actual_result": "PASS",
    "evidence_ref": "artifacts/junit.xml (this run)",
    "profile": "LOCAL_FULL + REPLAY_SHOWCASE",
@@ -562,7 +562,57 @@
    "id": "ALDW-X13",
    "requirement": "[v0.3 hosting] Hosted profile: private per-session sandbox, in-process labelled runtime, capacity cap + TTL sweep, roles still enforced, no external access.",
    "implementation": "aldw/hosted.py; ui/client.py",
-   "tests": "tests/test_hosted.py::test_hosted_sessions_are_isolated_and_cannot_use_each_others_keys; tests/test_hosted.py::test_hosted_capacity_cap_and_ttl_sweep; tests/test_hosted.py::test_hosted_sandbox_is_inprocess_and_labelled_and_enforces_roles",
+   "tests": "tests/test_hosted.py::test_hosted_sessions_are_isolated_and_cannot_use_each_others_keys; tests/test_hosted.py::test_hosted_capacity_cap_and_ttl_sweep; tests/test_hosted.py::test_hosted_sandbox_is_inprocess_and_labelled_and_enforces_roles; tests/test_hosted.py::test_hosted_reclaims_idle_sandboxes_at_capacity_but_never_active_ones",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X14",
+   "requirement": "[stakeholder: identity lifecycle] Accountable owner leaves/changes role: ownership reassigned and access recertified (KEEP/REVOKE/REISSUE); agent is neither retired nor suspended; delegated access of the leaver is flagged and cannot be waved through.",
+   "implementation": "aldw/identity.py owner_event/reassign_owner/recertify; api /identity/*",
+   "tests": "tests/test_identity.py::test_owner_leaving_reassigns_and_recertifies_without_retiring; tests/test_identity.py::test_owner_role_change_only_flags_delegation_for_review; tests/test_identity.py::test_dedicated_scenario_passes_with_before_after_views; tests/test_identity.py::test_identity_api_enforces_roles_server_side_and_is_labelled_simulated",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X15",
+   "requirement": "[stakeholder: identity lifecycle] Retirement revokes agent-specific SAP, Microsoft Entra (service principal, client credential, delegated consent) and MCP tool access in the synthetic ledger; every post-revocation access attempt is rejected (labelled SIMULATED_REVOCATION).",
+   "implementation": "retire D11/D15; identity.revoke_for_retirement/probes",
+   "tests": "tests/test_identity.py::test_retirement_revokes_sap_entra_delegated_credential_and_mcp_access_and_rejects_use; tests/test_identity.py::test_dedicated_scenario_passes_with_before_after_views",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X16",
+   "requirement": "[stakeholder: identity lifecycle] Shared SAP/Entra identities are detached, never revoked, while surviving consumers remain; last consumer is kept and flagged for review.",
+   "implementation": "identity.revoke_for_retirement; closure C11",
+   "tests": "tests/test_identity.py::test_shared_identities_are_detached_not_revoked_and_survivors_keep_working; tests/test_identity.py::test_last_consumer_of_a_shared_identity_is_kept_and_flagged_for_review; tests/test_identity.py::test_dedicated_scenario_passes_with_before_after_views",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X17",
+   "requirement": "[stakeholder: identity lifecycle] Undeclared residual access is detected after retirement and blocks closure (C10) until the security reviewer revokes it; no accept-the-risk path.",
+   "implementation": "identity.scan_residual/resolve_orphan; closure C10",
+   "tests": "tests/test_identity.py::test_residual_access_blocks_closure_until_revoked_by_security_reviewer; tests/test_identity.py::test_dedicated_scenario_passes_with_before_after_views; tests/test_identity.py::test_identity_api_enforces_roles_server_side_and_is_labelled_simulated",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X18",
+   "requirement": "[stakeholder: identity lifecycle] Joint IT + business sign-off (role-bound, on verified evidence) plus independent validator before closure when opened; standard retirements unaffected.",
+   "implementation": "identity.require_signoff/sign; closure C12",
+   "tests": "tests/test_identity.py::test_joint_it_business_signoff_is_required_when_opened_and_role_bound; tests/test_identity.py::test_signoff_refused_before_verification_and_standard_retirements_unaffected; tests/test_identity.py::test_dedicated_scenario_passes_with_before_after_views",
    "actual_result": "PASS",
    "evidence_ref": "artifacts/junit.xml (this run)",
    "profile": "LOCAL_FULL",

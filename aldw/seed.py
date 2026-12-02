@@ -1,6 +1,7 @@
 """Builds the synthetic multi-platform estate (see estate.py) with identities, grants, consumers and the typed dependency graph."""
 from __future__ import annotations
 from . import depgraph as dg
+from .identity import OWNER_BY_TECH
 from .estate import AGENTS, PLATFORMS, build_shared, provision_agent, comp
 from .store import Store
 from .runtime import LocalSandboxAdapter
@@ -34,7 +35,7 @@ def seed(path: str, *, mode="INPROC", mcp_url=None, start=True) -> Store:
         s.put("grant", g, {"id": g, "tools": tools, "status": "ACTIVE"})
     A("EXT-DASH", "CONSUMES", "COMP-MCP"); A("EXT-DASH", "READS_FROM", "COMP-FINDATA"); A("COMP-SCHED", "WRITES_TO", "COMP-QUEUE")
     for aid, spec in AGENTS.items():
-        provision_agent(s, A, aid, spec, versions=("V1", "V2") if aid == "A002" else ("V1",))
+        provision_agent(s, A, aid, spec, versions=("V1", "V2") if aid == "A002" else ("V1",), owner=OWNER_BY_TECH[spec["tech"]])
     A("EXT-CLOSE", "CONSUMES", "A001")                 # period-close consumer of the accrual capability
     A("EXT-CLOSE", "READS_FROM", "COMP-ART-A001")      # ... and of its retained output artifact
     s.set_meta("last_reconcile", s.now().isoformat())

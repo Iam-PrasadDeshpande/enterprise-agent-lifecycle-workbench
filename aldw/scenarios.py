@@ -10,6 +10,7 @@ from .driver import actor, drive_retirement, run_to_closure, approve_all, A001_A
 from .enforce import issue_token, authorize
 from .seed import seed
 from .runtime import LocalSandboxAdapter
+from . import scn_identity
 
 CATALOG = {
     "successful_retirement": "Retire A001; A002, A003 and external consumers keep working; closure by independent validator",
@@ -32,13 +33,14 @@ CATALOG = {
     "last_consumer_platform_credential": "Retire A006, A007, A008 in turn; the Salesforce credential becomes a retirement CANDIDATE and is then decommissioned separately",
     "shared_platform_credential_blocked": "Try to retire the shared SAP credential: blocked, with the blast radius across SAP, AWS and GCP hybrids",
     "impact_preview_hybrid": "What-if for hybrid A013 changes nothing, yet shows which SAP/AWS components detach vs stay",
+    "cross_platform_identity_lifecycle": scn_identity.DESCRIPTION,
     "full_lifecycle_new_agent": "Register a new AI Foundation agent, pass gates, deploy, run, then retire it end to end",
 }
 
 
 class Rec:
     def __init__(self, name, world):
-        self.name, self.w, self.steps = name, world, []
+        self.name, self.w, self.steps, self.views = name, world, [], {}
 
     def check(self, what, expected, observed, ok=None):
         ok = (expected == observed) if ok is None else ok
@@ -54,7 +56,7 @@ class Rec:
 
     def result(self):
         return {"scenario": self.name, "passed": all(s["pass"] for s in self.steps), "steps": self.steps,
-                "evidence_class": "EXECUTED_LOCAL_SANDBOX", "runtime": "INPROC (simulated workers; not MCP protocol)",
+                "views": self.views, "evidence_class": "EXECUTED_LOCAL_SANDBOX", "runtime": "INPROC (simulated workers; not MCP protocol)",
                 "clock": "SIMULATED business calendar", "events": len(self.w.events()), "sim_time": self.w.now().isoformat(),
                 "timeline": [{"seq": e["seq"], "action": e["action"], "resource": e["resource"], "result": e["result"], "actor": e["actor"], "class": e["classification"],
                               "sim_time": e["sim_time"][:10]} for e in self.w.events()][-400:]}
@@ -371,6 +373,7 @@ _FN = {k: globals()[k] for k in ("successful_retirement", "shared_component_prot
                                  "sap_agent_with_peer_consumer", "salesforce_agent_retirement", "custom_aif_agent_retirement", "hybrid_sap_aws_retirement",
                                  "hybrid_sap_gcp_retirement", "last_consumer_platform_credential", "shared_platform_credential_blocked",
                                  "impact_preview_hybrid", "full_lifecycle_new_agent")}
+_FN["cross_platform_identity_lifecycle"] = scn_identity.run
 
 
 def run_scenario(name, session_dir):

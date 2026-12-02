@@ -306,6 +306,11 @@ def stage4():
     U.kpis([("Paths probed", len(ver)), ("All denied as expected", "yes" if ver and all(v["pass"] for v in ver) else "NO"), ("Survivors compared", len(reg.get("compared", []))),
             ("Regressions", len(reg.get("diff", []))), ("Peer effects", len(reg.get("peer_effects", {})))])
     st.markdown("#### Is the retired agent really unreachable? (every exposed path was attempted)")
+    ent = [v for v in ver if v["path"].split(":")[0] in ("SAP", "ENTRA", "MCP", "OTHER")]
+    if ent:
+        pl = sorted({v["path"].split(":")[0] for v in ent})
+        st.markdown(f"**Entitlement access attempts (simulated platforms):** {sum(1 for v in ent if v['pass'])} of {len(ent)} rejected across {', '.join(pl)}. "
+                    "These are attempts against the synthetic SAP / Microsoft Entra / MCP ledger, not calls to a live platform.")
     U.df([{"path": v["path"], "expected": v["expected"], "observed": v["observed"], "result": "✅ pass" if v["pass"] else "❌ FAIL"} for v in ver])
     st.markdown("#### Is everything else still working? (baseline vs after)")
     c1, c2 = st.columns(2)
@@ -342,7 +347,8 @@ def stage4():
 # ======================================================================= stage 5
 CRIT = [("C1", "All execution steps D01–D16 done"), ("C2", "Every probed path denied the retired agent"), ("C3", "Survivors identical to baseline"), ("C4", "No unresolved finance obligations"),
         ("C5", "Agent's own grant revoked"), ("C6", "Archive digest recorded"), ("C7", "Completed accounting effects unchanged"), ("C8", "Shared components retained and ACTIVE"),
-        ("C9", "Closed by an independent validator, not the executor")]
+        ("C9", "Closed by an independent validator, not the executor"), ("C10", "No residual (orphaned) permission remains for the retired agent"),
+        ("C11", "Shared identities still usable by surviving consumers"), ("C12", "Joint IT and business sign-off (when required)")]
 
 
 def stage5():

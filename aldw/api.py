@@ -6,7 +6,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel
 from . import retire as R, depgraph as dg, lifecycle as L, runtime, evidence, scenarios, finance, onboard, advisor
 from . import estate as estate_mod
-from . import consistency
+from . import consistency, identity as ID
 from .domain import Denied, SMS, ROLES
 from .enforce import issue_token
 from .seed import PERSONAS, seed
@@ -328,6 +328,68 @@ def create_app(db_path, mode="INPROC", mcp_url=None) -> FastAPI:
         if runs[sid] > 25:
             raise HTTPException(429, "scenario run limit per session reached")
         return scenarios.run_scenario(b.name, Path(P.db).parent / "sessions" / sid)
+
+
+    # ---------------------------------------------------------------- identity & entitlement lifecycle (synthetic SAP + Microsoft Entra ledger)
+    @app.get("/identity/ledger/{agent}")
+    def id_ledger(agent: str, u=Depends(me)): return {"agent": agent, "view": ID.view(S, agent), "preview": ID.preview(S, agent), "residual": ID.scan_residual(S, agent) if S.data("agent", agent)["lifecycle_state"] in ("RETIREMENT_IN_PROGRESS", "RETIRED") else [],
+                                                    "execution": ID.EXECUTION, "note": "synthetic ledger; no SAP system or Microsoft tenant is contacted"}
+
+    @app.get("/identity/owners")
+    def id_owners(u=Depends(me)): return ID.owners(S)
+
+    class OwnerEv(BaseModel):
+        person: str
+        event: str
+
+    @app.post("/identity/owner-event")
+    def id_owner_ev(b: OwnerEv, u=Depends(me)): return ID.owner_event(S, u, b.person, b.event)
+
+    class Reassign(BaseModel):
+        agent: str
+        new_owner: str
+
+    @app.post("/identity/reassign")
+    def id_reassign(b: Reassign, u=Depends(me)): return ID.reassign_owner(S, u, b.agent, b.new_owner)
+
+    class Recert(BaseModel):
+        agent: str
+        decisions: dict
+
+    @app.post("/identity/recertify")
+    def id_recert(b: Recert, u=Depends(me)): return ID.recertify(S, u, b.agent, b.decisions)
+
+    class Agent1(BaseModel):
+        agent: str
+
+    @app.post("/identity/simulate-residual")
+    def id_resid(b: Agent1, u=Depends(me)): return ID.inject_residual(S, u, b.agent)
+
+    class Orph(BaseModel):
+        entitlement: str
+        resolution: str = "REVOKE"
+
+    @app.post("/identity/resolve-orphan")
+    def id_orphan(b: Orph, u=Depends(me)): return ID.resolve_orphan(S, u, b.entitlement, b.resolution)
+
+    @app.get("/identity/signoff/{rid}")
+    def id_so(rid: str, u=Depends(me)): return ID.signoff_state(S, rid)
+
+    @app.post("/identity/signoff/{rid}/require")
+    def id_so_req(rid: str, u=Depends(me)): return ID.require_signoff(S, u, rid)
+
+    class Side(BaseModel):
+        side: str
+
+    @app.post("/identity/signoff/{rid}")
+    def id_so_sign(rid: str, b: Side, u=Depends(me)): return ID.sign(S, u, rid, b.side)
+
+    @app.post("/identity/attempt/{ent}")
+    def id_attempt(ent: str, u=Depends(me)):
+        try:
+            return {"result": "ACCEPTED", **ID.attempt_access(S, ent)}
+        except Denied as e:
+            return {"result": "REJECTED", "code": e.code, "msg": e.msg, "execution": ID.EXECUTION}
 
     @app.get("/finance/tools")
     def ft(u=Depends(me)): return finance.TOOL_NAMES

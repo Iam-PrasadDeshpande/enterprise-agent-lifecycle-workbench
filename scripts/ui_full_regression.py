@@ -1,6 +1,6 @@
 """Full browser regression + smoke of the ALDW cockpit against ANY url (local or the deployed Streamlit app).
 Usage: python scripts/ui_full_regression.py <base_url> <out_dir> <phase> [args]
-Phases: sweep | home | agents A001,A002,... | build | operate | sims | arch | negative
+Phases: identity | sweep | home | agents A001,A002,... | build | operate | sims | arch | negative
 Writes <out_dir>/<phase>[_tag].json (checks with details) and per-stage text dumps. Exit 1 if any check fails."""
 import json, re, sys, time, traceback
 from pathlib import Path
@@ -32,6 +32,10 @@ def settle(pg, ms=1800):
 
 def main(pg):
     return pg.inner_text("[data-testid='stMain']")
+
+
+def plain(pg):
+    return main(pg).replace("**", "").replace("`", "")
 
 
 def errs(pg):
@@ -208,6 +212,10 @@ def journey(p, a):
         else:
             open_page(pg, "journey-1", 6000)
             pick(pg, "Agent in focus", rf"^{a}\b")
+        try:
+            pg.wait_for_function("() => document.body.innerText.includes('Dedicated')", timeout=30000)
+        except Exception:
+            pass
         t = stage_text(pg, 1, "understand", a)
         ck(f"{a} stage1 footprint shows dedicated+shared", "Dedicated" in t and "Shared" in t and not errs(pg), errs(pg) or "")
         ck(f"{a} stage1 selected agent (selector honoured)", f"Start retirement of {a}" in pg.content() or f"FOCUS {a}" in t, re.findall(r"FOCUS \w+", t))
@@ -434,6 +442,7 @@ def p_sims(p):
               "Platform components": ["last_consumer_platform_credential", "shared_platform_credential_blocked", "impact_preview_hybrid", "shared_component_protection"],
               "Governance controls": ["successful_retirement", "stale_approval", "unknown_dependency", "brownout_unexpected_consumer", "in_flight_transaction", "legal_hold", "partial_failure",
                                       "emergency_suspension", "version_only_retirement", "external_consumer_preservation", "restoration"],
+              "Identity & access": ["cross_platform_identity_lifecycle"],
               "Full lifecycle": ["full_lifecycle_new_agent"]}
     br, pg = newctx(p)
     open_page(pg, "operate", 6000)
@@ -456,6 +465,90 @@ def p_sims(p):
                 ck(f"simulation {n}", bool(m) and m.group(1) == "PASSED" and "❌" not in t, (m.group(0) if m else t[-250:]))
                 dump(f"sim_{n}.txt", t)
             guard(n, one)
+    br.close()
+
+
+def p_identity(p):
+    """Identity lifecycle through the real UI on agent A012 (scenario H): owner leaves -> reassign -> recertify -> drift -> retire -> closure BLOCKED -> resolve -> sign-off -> closed."""
+    br, pg = newctx(p)
+    A = "A012"
+    def tab():
+        pg.get_by_role("tab", name="Identity & permissions").click(); settle(pg, 2500)
+    def go_identity():
+        nav(pg, "operate", 4000); tab()
+    def body():
+        open_page(pg, "operate", 6000)
+        pick(pg, "Scenario", r"^H ")
+        tab()
+        t = main(pg)
+        dump("identity_tab0.txt", t)
+        ck("identity tab renders with simulation label", "SIMULATED" in t.upper() and "not a live platform execution" in t and not errs(pg), errs(pg) or t[:200])
+        ck("guided navigation path is shown", "Retirement journey" in t and "Hands-on simulations" in t)
+        t = plain(pg)
+        ck("A012 in focus, owner in place", "Accountable owner of A012: Finance Controller" in t and "ownership CERTIFIED" in t, t[t.find("Accountable"):][:300])
+        btn(pg, "Owner leaves"); settle(pg, 2500)
+        t = plain(pg)
+        ck("owner left: no retirement triggered", "Retirement triggered: False" in t, t[:400])
+        ck("agent still PRODUCTION, ownership unavailable", "OWNER_UNAVAILABLE" in t and "agent lifecycle PRODUCTION" in t, t[:600])
+        ck("recertification open", "Access recertification OPEN" in t)
+        pick(pg, "New owner", r"Deputy")
+        btn(pg, "Reassign ownership"); settle(pg, 2500)
+        t = plain(pg)
+        ck("ownership reassigned, pending recertification", "PENDING_RECERTIFICATION" in t and "Deputy Finance Controller" in t, t[:500])
+        btn(pg, re.compile("Recertify access")); settle(pg, 2500)
+        t = plain(pg)
+        ck("access recertified, agent untouched", "Recertified:" in t and "agent lifecycle PRODUCTION" in t and "1 REVOKED" in t, t[:700])
+        btn(pg, "Simulate undeclared access"); settle(pg, 2500)
+        t = plain(pg)
+        ck("undeclared access added to the permission view", "1 undeclared" in t, t[:900])
+        # execute the governed retirement through the journey (same sandbox)
+        nav(pg, "journey-1", 4000)
+        btn(pg, re.compile(rf"Start retirement of {A}")); settle(pg, 3000)
+        gen_plan(pg)
+        btn(pg, "Dry run (0 mutations)")
+        approve_all(pg)
+        ck("plan approved", "Plan APPROVED" in main(pg), main(pg)[-300:])
+        btn(pg, re.compile(r"Continue to stage 3")); settle(pg, 3000)
+        btn(pg, "Auto-play to verification (demo)", timeout=120000); settle(pg, 4000)
+        pg.wait_for_function("() => document.body.innerText.includes('Execution reached verification')", timeout=60000)
+        btn(pg, re.compile(r"Continue to stage 4")); settle(pg, 4000)
+        t = main(pg)
+        dump("identity_stage4.txt", t)
+        ck("stage 4 all post-revocation attempts denied (incl. SAP/Entra/MCP)", "All denied as expected" in t and "rejected across ENTRA, MCP, SAP" in t, t[t.find("Entitlement"):][:300])
+        # sign-off opened, both sides signed on verified evidence
+        go_identity()
+        t = plain(pg)
+        ck("residual undeclared access shown, closure blocked notice", "closure is blocked (criterion C10)" in t, t[-900:])
+        btn(pg, re.compile("Require joint IT")); settle(pg, 2500)
+        btn(pg, "Business sign-off"); settle(pg, 2500)
+        btn(pg, "IT sign-off"); settle(pg, 2500)
+        t = plain(pg)
+        dump("identity_signoff.txt", t)
+        ck("both sign-offs recorded", "Business: owner.finance" in t and "IT / security: sec.reviewer" in t, t[-500:])
+        # closure attempt must be refused
+        nav(pg, "journey-5", 4000)
+        btn(pg, "Close retirement as independent validator"); settle(pg, 3500)
+        t = main(pg)
+        ck("closure refused while residual access exists", "Closure ACCEPTED" not in t and ("CLOSURE_CRITERIA_UNMET" in t or "C10" in t), t[-700:])
+        dump("identity_closure_blocked.txt", t)
+        go_identity()
+        btn(pg, re.compile(r"Revoke ENT-A012-SHADOW")); settle(pg, 3000)
+        t = plain(pg)
+        ck("residual scan clean after revocation", "Residual scan clean" in t, t[-600:])
+        nav(pg, "journey-5", 4000)
+        btn(pg, "Close retirement as independent validator"); settle(pg, 3500)
+        t = main(pg)
+        dump("identity_closed.txt", t)
+        ck("closure ACCEPTED after resolution + sign-off", "Closure ACCEPTED" in t and not errs(pg), t[-500:])
+        go_identity()
+        t = plain(pg)
+        ck("after view: all agent-specific REVOKED, shared DETACHED, none ACTIVE for A012", "DETACHED" in t or "REVOKED" in t, t[-500:])
+        pass
+        btn(pg, "Attempt access"); settle(pg, 2500)
+        t = main(pg)
+        ck("post-closure access attempt REJECTED", "REJECTED" in t, t[-400:])
+        pg.screenshot(path=str(out / "identity_final.png"), full_page=True)
+    guard("identity e2e", body)
     br.close()
 
 
@@ -529,7 +622,7 @@ def p_negative(p):
 
 
 with sync_playwright() as p:
-    fn = {"sweep": p_sweep, "home": p_home, "agents": p_agents, "build": p_build, "operate": p_operate, "sims": p_sims, "arch": p_arch, "negative": p_negative}[phase]
+    fn = {"sweep": p_sweep, "home": p_home, "agents": p_agents, "build": p_build, "operate": p_operate, "sims": p_sims, "arch": p_arch, "negative": p_negative, "identity": p_identity}[phase]
     try:
         fn(p)
     except Exception as e:

@@ -4,12 +4,13 @@ import pandas as pd
 import streamlit as st
 import common as U
 import diagrams as D
+import view_identity as VI
 from content import PRESETS
 
 
 def render():
     U.header("OPERATE", "Operate — run, simulate, observe, assure")
-    t1, t2, t3, t4 = st.tabs(["Run agents & workers", "Hands-on simulations", "Dependencies & platforms", "Evidence & assurance"])
+    t1, t2, t3, t4, t5 = st.tabs(["Run agents & workers", "Hands-on simulations", "Dependencies & platforms", "Evidence & assurance", "Identity & permissions"])
     with t1:
         runs()
     with t2:
@@ -18,6 +19,8 @@ def render():
         deps()
     with t4:
         assurance()
+    with t5:
+        VI.render()
     U.footer()
 
 
@@ -57,6 +60,7 @@ def sims():
               "Platform components": ["last_consumer_platform_credential", "shared_platform_credential_blocked", "impact_preview_hybrid", "shared_component_protection"],
               "Governance controls": ["successful_retirement", "stale_approval", "unknown_dependency", "brownout_unexpected_consumer", "in_flight_transaction", "legal_hold", "partial_failure",
                                       "emergency_suspension", "version_only_retirement", "external_consumer_preservation", "restoration"],
+              "Identity & access": ["cross_platform_identity_lifecycle"],
               "Full lifecycle": ["full_lifecycle_new_agent"]}
     g = st.radio("Group", list(groups), horizontal=True)
     name = st.selectbox("Simulation", groups[g], format_func=lambda k: f"{k.replace('_', ' ')} — {cat[k]}")
@@ -69,6 +73,9 @@ def sims():
         (st.success if r["passed"] else st.error)(f"{r['scenario']}: {'PASSED' if r['passed'] else 'FAILED'} — {len(r['steps'])} checks, {r['events']} evidence events")
         U.badges(r["evidence_class"], "SIMULATED")
         U.df([{"check": s["what"], "expected": s["expected"][:60], "observed": s["observed"][:60], "": "✅" if s["pass"] else "❌"} for s in r["steps"]])
+        if r.get("views"):
+            st.markdown("**Before / after permission views** (synthetic SAP + Microsoft Entra ledger — simulated revocation)")
+            VI.before_after(r["views"])
         st.caption("Replay this run step by step on the Architecture → Live run page.")
         if st.button("Open this run in Live run →"):
             st.session_state.replay = r

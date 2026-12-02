@@ -6,7 +6,7 @@ from __future__ import annotations
 import hashlib, json, os, shutil, time, uuid
 from pathlib import Path
 from . import depgraph as dg
-from . import runtime
+from . import runtime, identity
 from .domain import Denied
 from .enforce import authorize, authorize_identity, admit_agent_invocation, issue_token, revoke_grant, replay_token
 from .lifecycle import transition, has_role, klass, ENGINE
@@ -149,6 +149,8 @@ def build_plan(store, scope_type, target, reason="", replacement=None, ret_id=No
                                "Hash chain is tamper-evident only to a verifier with an out-of-band head hash."],
             "recovery": "Resume via RECOVERY_REQUIRED; irreversible steps (D11,D12) require restoration workflow, not rollback."}
     plan["blockers"] = blockers
+    if scope_type == "AGENT":
+        plan["identity_effects"] = identity.preview(store, target)      # what the retirement does to each SAP / Entra / MCP entitlement (simulated ledger)
     return plan
 
 def fingerprint(store, ret):
@@ -375,7 +377,8 @@ def step_impl(store, rid, step, env, actor):
             c = store.get("component", d["component"])
             if d["disposition"] == "REVOKE_AGENT_GRANT" and c and c["data"].get("grant") and c["data"].get("owner_agent") == ret["target"] and store.data("grant", c["data"]["grant"])["status"] == "ACTIVE":
                 revoke_grant(store, c["data"]["grant"], f"retirement {rid} dedicated principal", security=False); extra.append(c["data"]["grant"])
-        return {"grant_revoked": ident["grant"], "dedicated_principals_revoked": extra, "shared_platform_credentials": "NOT touched (shared)", "irreversible": "new grant required for restoration"}
+        idr = identity.revoke_for_retirement(store, ret["target"], rid)
+        return {"grant_revoked": ident["grant"], "dedicated_principals_revoked": extra, "shared_platform_credentials": "NOT touched (shared)", "irreversible": "new grant required for restoration", "identity": idr}
     if step == "D12":
         out = {}
         for d in deps:
@@ -442,6 +445,7 @@ def step_impl(store, rid, step, env, actor):
                 if runtime.wait_job(store, jid, 2)["status"] != "REJECTED": return
                 raise Denied("QUEUE_REJECTED")
             if deps: probe("scheduler-queue", sched)
+            for r_ in identity.probes(store, a): res.append(r_)
             tok = replay_token(store, ret["probe_jti"])
             probe("cached-agent-token@tool-layer", lambda: authorize(store, tok, tool="get_purchase_orders", layer="PROBE"))
             if env.mcp_url: probe("cached-agent-token@mcp-protocol", lambda: runtime.MCPTools(env.mcp_url, tok, "-").call("get_purchase_orders", {}))
@@ -597,6 +601,13 @@ def close(store, actor, rid, env):
         c("C6", "archive digest recorded", store.get("archive", f"ARCH-{tgt}") is not None, "archive")
         done = [o for o in store.list("obligation", agent_id=tgt) if o["status"] in ("POSTED", "RESOLVED")]
         c("C7", "completed synthetic accounting effects unchanged", ret.get("completed_effects_digest") is None or ret["completed_effects_digest"] == digest(sorted((o["id"], o["amount"], o["status"]) for o in done if o.get("resolution") == "POSTED_SYNTHETIC" or o["status"] == "POSTED")), "digest")
+    if st == "AGENT":
+        resid = identity.scan_residual(store, tgt)
+        c("C10", "no residual (orphaned) permission remains for the retired agent", not resid, [r["id"] for r in resid] or "none")
+        bad = identity.survivors_ok(store, tgt)
+        c("C11", "shared identities still usable by surviving consumers", not bad, bad or "intact")
+        so = identity.signoff_state(store, rid)
+        c("C12", "joint IT and business sign-off (when required)", so is None or bool(so.get("business") and so.get("it")), "not required" if so is None else {k: (so[k] or {}).get("by") for k in ("business", "it")})
     shared_ok = all(store.data("component", d["component"])["lifecycle_state"] == "ACTIVE" for d in ret["plan"]["dispositions"] if d["disposition"] in ("RETAIN", "DETACH_AGENT", "REVIEW_FOR_RETIREMENT") and store.get("component", d["component"]) and d["ownership"] in ("SHARED", "SHARED/EXTERNAL", "EXTERNAL"))
     c("C8", "shared components retained and ACTIVE", shared_ok, "component registry")
     c("C9", "closure by independent validator", True, actor["name"])
