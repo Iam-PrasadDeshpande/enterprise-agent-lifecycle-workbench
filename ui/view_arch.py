@@ -58,7 +58,7 @@ def live_run():
         k = max(0, min(k, n))
         cur = timeline[k - 1] if k else None
         lane = D.lane_for(cur["action"]) if cur else None
-        ph_l.graphviz_chart(D.lanes(lane))
+        U.diagram(D.lanes(lane, vertical=U.is_mobile()), container=ph_l)
         with ph_r.container():
             if cur:
                 st.markdown(f"**Step {k} / {n}** · layer **{lane}** · `{cur['action']}` on `{cur['resource']}` → **{cur['result']}** · {cur['actor']} · {cur['sim_time']} " + U.badge(cur["class"]), unsafe_allow_html=True)
@@ -74,6 +74,7 @@ def live_run():
     else:
         ss.ri = i
         show(i)
+    st.markdown(D.legend_html(), unsafe_allow_html=True)
     st.caption(f"Replaying {label}. Layers: " + " → ".join(LANES))
     U.footer()
 
@@ -95,10 +96,9 @@ def complete():
     with tabs[0]:
         ids = ["(none)"] + [a["id"] for a in e["agents"]]
         sel = st.selectbox("Highlight an agent's path", ids, index=ids.index(st.session_state.focus) if st.session_state.focus in ids else 0)
-        st.graphviz_chart(D.landscape(e, None if sel == "(none)" else sel))
-        st.caption("Dashed red = agent-to-agent calls (often across platforms). Bold edges = the selected agent's platform and shared-component path.")
+        U.diagram(D.landscape(e, None if sel == "(none)" else sel, vertical=U.is_mobile()), "Dashed red = agent-to-agent calls (often across platforms). Bold edges = the selected agent's platform and shared-component path." + (" Phone view: agents are grouped by technology; select an agent to see its own path." if U.is_mobile() else ""))
     with tabs[1]:
-        st.graphviz_chart(D.flow())
+        U.diagram(D.flow(vertical=U.is_mobile()), "Boundaries: people and the cockpit have no authority; the control plane enforces roles and state machines; the runtime is a local sandbox; the platforms are modelled, never contacted.")
         st.markdown("**Separation of duties:** the advisor only reads; the control plane enforces roles and state machines; the retirement engine executes only approved plans; the validator is independent of the executor.")
     with tabs[2]:
         rows = []

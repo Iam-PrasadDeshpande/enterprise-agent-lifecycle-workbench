@@ -85,7 +85,7 @@ def stage1():
     st.markdown(f"**{fp['technology_label']}** · platforms {', '.join(fp['platforms'])} · hosted on {fp['host_platform']}")
     U.kpis([("Host platform", fp["host_platform"].replace("PLT-", "")), ("Platforms", len(fp["platforms"])), ("Dedicated components", len(fp["dedicated"])), ("Shared components", len(fp["shared"])),
             ("Inbound dependants", len({c["source"] for c in fp["inbound_consumers"]})), ("Blockers today", len(imp["blockers"]))])
-    st.graphviz_chart(D.footprint(fp, imp))
+    U.diagram(D.footprint(fp, imp, vertical=U.is_mobile()))
     st.caption("Green = dedicated (goes with the agent) · blue = shared (stays) · amber border = last known consumer (candidate for a separate component retirement) · red = dependants.")
     t1, t2, t3, t4 = st.tabs(["Dedicated — retired with the agent", "Shared — detached, never deleted", "Dependants", "Impact preview"])
     disp = {d["component"]: d for d in imp["dispositions"]}

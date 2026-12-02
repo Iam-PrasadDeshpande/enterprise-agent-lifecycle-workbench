@@ -36,6 +36,34 @@ CSS = """<style>
 .foot{font-size:.74rem;color:#5b6b7b;border-top:1px solid var(--line);margin-top:2rem;padding-top:.6rem}
 .chip{display:inline-block;border:1px solid #b9cfe6;color:#1f4e79;background:#fff;border-radius:6px;padding:3px 9px;font-size:.78rem;margin:2px 4px 2px 0}
 .small{font-size:.8rem;color:#5b6b7b}
+.legend{border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 10px;margin:.3rem 0 .6rem}
+[data-testid="stGraphVizChart"]{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff;padding:4px}
+[data-testid="stGraphVizChart"] svg{max-width:none}
+.stMarkdown table{display:block;overflow-x:auto;max-width:100%}
+.stTabs [data-baseweb="tab-list"]{overflow-x:auto;scrollbar-width:thin}
+.stTabs [data-baseweb="tab"]{white-space:nowrap}
+.stButton button p,.stDownloadButton button p{white-space:normal;overflow-wrap:anywhere}
+[data-testid="stSelectbox"] div[data-baseweb="select"] *{overflow-wrap:anywhere}
+@media (max-width:900px){
+ .block-container{padding:3.4rem 1rem 3rem;max-width:100%}
+ [data-testid="stGraphVizChart"] svg{min-width:480px}
+}
+@media (max-width:640px){
+ .block-container{padding:3.2rem .7rem 3rem}
+ .ttl{font-size:1.3rem}
+ .eyebrow{font-size:.6rem;letter-spacing:.08em}
+ .banner{font-size:.62rem;letter-spacing:.03em;padding:5px 8px}
+ .card{min-height:0;padding:10px 11px}
+ .step{font-size:.68rem;padding:3px 7px}
+ .badge{font-size:.66rem;padding:2px 7px}
+ .foot{font-size:.68rem}
+ [data-testid="stMetricValue"]{font-size:1.15rem}
+ [data-testid="stMetricLabel"]{font-size:.72rem}
+ .stButton>button,.stDownloadButton>button{width:100%;min-height:44px}
+ [data-testid="stHorizontalBlock"]{gap:.5rem}
+ [data-testid="stGraphVizChart"] svg{min-width:640px}
+ h1{font-size:1.5rem}h2{font-size:1.25rem}h3,h4{font-size:1.05rem}
+}
 </style>"""
 
 BADGES = {"SYNTHETIC_FIXTURE": ("Synthetic fixture", "b-syn"), "EXECUTED_LOCAL_SANDBOX": ("Locally executed", "b-loc"), "DEMO_APPROVAL": ("DEMO approval", "b-demo"),
@@ -173,9 +201,37 @@ def next_button(n, label=None):
 
 
 def kpis(items):
-    cols = st.columns(len(items))
-    for c, (k, v) in zip(cols, items):
-        c.metric(k, v)
+    """Metric row. On phones the metrics are laid out two per row instead of one tall stack."""
+    n = 2 if is_mobile() else len(items)
+    for i in range(0, len(items), n):
+        row = items[i:i + n]
+        for c, (k, v) in zip(st.columns(len(row)), row):
+            c.metric(k, v)
+
+
+def is_mobile() -> bool:
+    """Phone/tablet heuristic from the request User-Agent (server side), overridable with ?m=1 / ?m=0 for testing."""
+    import re
+    try:
+        q = st.query_params.get("m")
+        if q in ("1", "0"):
+            return q == "1"
+        ua = st.context.headers.get("User-Agent", "") or ""
+    except Exception:
+        return False
+    return bool(re.search(r"Mobi|Android|iPhone|iPod|iPad", ua))
+
+
+def diagram(dot, caption=None, container=None):
+    """Render a Graphviz diagram with its legend; vertical layout is chosen by the caller via `D.*(..., vertical=is_mobile())`."""
+    (container or st).graphviz_chart(dot, use_container_width=True)
+    if container is None and is_mobile():
+        st.caption("Swipe sideways inside the diagram to pan.")
+    if container is None:
+        import diagrams as D
+        st.markdown(D.legend_html(), unsafe_allow_html=True)
+        if caption:
+            st.caption(caption)
 
 
 def df(rows, cols=None, height=None):

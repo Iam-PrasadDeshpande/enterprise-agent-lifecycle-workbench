@@ -1,8 +1,8 @@
 {
- "generated": "2026-12-02 14:09:40Z",
- "pytest": "101 passed, 10 warnings in 322.29s (0:05:22)",
+ "generated": "2026-12-02 15:36:18Z",
+ "pytest": "104 passed, 10 warnings in 262.54s (0:04:22)",
  "summary": {
-  "PASS": 75,
+  "PASS": 76,
   "FAIL": 0,
   "NOT_EXECUTED": 0,
   "SOURCE_MISSING": 23
@@ -743,6 +743,16 @@
    "requirement": "[retirement practices] Industry/academic practices register is honest (excerpt-only evidence, no compliance claim, Stanford search result stated) and mapped to ALDW mechanisms.",
    "implementation": "ui/practices.py; ui/view_ops.practices_tab",
    "tests": "tests/test_practices.py::test_practices_register_is_honest_complete_and_mapped",
+   "actual_result": "PASS",
+   "evidence_ref": "artifacts/junit.xml (this run)",
+   "profile": "LOCAL_FULL",
+   "limitations": "Local synthetic sandbox only; SIMULATED calendar."
+  },
+  {
+   "id": "ALDW-X32",
+   "requirement": "[ux] Architecture diagrams use one boundary vocabulary (named, tagged clusters: control plane, runtime sandbox, modelled platforms, shared, dedicated, outside) with a legend; phone layout is vertical and collapses the agent landscape.",
+   "implementation": "ui/diagrams.py; ui/common.diagram/is_mobile",
+   "tests": "tests/test_diagrams.py::test_every_diagram_uses_named_tagged_boundaries; tests/test_diagrams.py::test_phone_layout_is_vertical_and_collapses_the_agent_landscape; tests/test_diagrams.py::test_legend_names_every_boundary_and_edge_style",
    "actual_result": "PASS",
    "evidence_ref": "artifacts/junit.xml (this run)",
    "profile": "LOCAL_FULL",

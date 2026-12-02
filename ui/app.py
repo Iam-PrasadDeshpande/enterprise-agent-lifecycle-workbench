@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as U
 from content import BRAND, PRESETS
 
-st.set_page_config(page_title="ALDW · Agent Lifecycle Cockpit", layout="wide", page_icon="🛡️", initial_sidebar_state="expanded")
+st.set_page_config(page_title="ALDW · Agent Lifecycle Cockpit", layout="wide", page_icon="🛡️", initial_sidebar_state="auto")
 st.markdown(U.CSS, unsafe_allow_html=True)
 import client as _C
 from aldw.domain import Denied

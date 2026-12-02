@@ -108,7 +108,7 @@ def glance():
         st.markdown("**Lifecycle distribution**")
         st.bar_chart(pd.Series(s["lifecycle_distribution"]))
     st.markdown("**Landscape** (select an agent in the sidebar scenario to highlight its path)")
-    st.graphviz_chart(D.landscape(e, st.session_state.focus))
+    U.diagram(D.landscape(e, st.session_state.focus, vertical=U.is_mobile()))
 
 
 def suite():

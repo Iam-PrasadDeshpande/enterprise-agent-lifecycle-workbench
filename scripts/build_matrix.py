@@ -80,6 +80,7 @@ REQ = {
  "ALDW-X29": ("[retirement practices] Delegation-chain audit (callers, callees, inherited reach, chains deeper than one hop) and closure criterion C14.", "aldw/delegation.py; closure C14"),
  "ALDW-X30": ("[retirement practices] Incidents: role-bound, signal-sourced (human chooses), post-incident review note; person/signal incidents block closure (C15); engine-recorded failure incidents do not.", "aldw/incident.py; closure C15"),
  "ALDW-X31": ("[retirement practices] Industry/academic practices register is honest (excerpt-only evidence, no compliance claim, Stanford search result stated) and mapped to ALDW mechanisms.", "ui/practices.py; ui/view_ops.practices_tab"),
+ "ALDW-X32": ("[ux] Architecture diagrams use one boundary vocabulary (named, tagged clusters: control plane, runtime sandbox, modelled platforms, shared, dedicated, outside) with a legend; phone layout is vertical and collapses the agent landscape.", "ui/diagrams.py; ui/common.diagram/is_mobile"),
  "ALDW-X12": ("[v0.3] Retiring a callee degrades its peers visibly (a2a_peer) without changing their business output; recorded as peer effect.", "retire D02/D16; runtime a2a"),
 }
 PROFILE = {"ALDW-X06": "LOCAL_FULL", "AC41": "LOCAL_FULL + REPLAY_SHOWCASE", "AC42": "LOCAL_FULL + REPLAY_SHOWCASE", "AC43": "LOCAL_FULL + REPLAY_SHOWCASE"}
