@@ -21,7 +21,8 @@ except Denied as e:                                   # hosted capacity cap reac
     st.stop()
 
 pages = {
-    "Start": [st.Page("spaces/home.py", title="My Home", icon=":material/home:", url_path="home", default=True)],
+    "Start": [st.Page("spaces/home.py", title="My Home", icon=":material/home:", url_path="home", default=True),
+              st.Page("spaces/demo.py", title="Demo videos", icon=":material/smart_display:", url_path="demo")],
     "Retirement journey": [st.Page("spaces/journey_1.py", title="1 Understand footprint", icon=":material/travel_explore:", url_path="journey-1"),
                            st.Page("spaces/journey_2.py", title="2 Plan & approve", icon=":material/fact_check:", url_path="journey-2"),
                            st.Page("spaces/journey_3.py", title="3 Execute", icon=":material/play_circle:", url_path="journey-3"),

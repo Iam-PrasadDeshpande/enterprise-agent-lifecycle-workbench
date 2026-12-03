@@ -1,0 +1,631 @@
+1
+00:00:00,049 --> 00:00:00,552
+Hello.
+
+2
+00:00:00,552 --> 00:00:04,578
+I am the voice of the Agent Lifecycle Workbench.
+
+3
+00:00:04,578 --> 00:00:10,785
+In this demo you will see how an enterprise can retire an AI agent safely.
+
+4
+00:00:10,785 --> 00:00:16,237
+The key message: retiring an agent is not a technical switch off.
+
+5
+00:00:16,237 --> 00:00:20,767
+It is a business decision with technical consequences.
+
+6
+00:00:20,767 --> 00:00:22,696
+Someone is accountable.
+
+7
+00:00:22,696 --> 00:00:24,541
+Someone depends on it.
+
+8
+00:00:24,541 --> 00:00:26,051
+Money may be owed.
+
+9
+00:00:26,051 --> 00:00:28,987
+Access has to disappear everywhere.
+
+10
+00:00:28,987 --> 00:00:32,426
+And an auditor must be able to see proof.
+
+11
+00:00:32,426 --> 00:00:38,466
+Everything you will see runs on synthetic data and a simulated calendar.
+
+12
+00:00:38,466 --> 00:00:44,002
+No real S A P, Salesforce, Microsoft or cloud system is contacted.
+
+13
+00:00:58,117 --> 00:00:59,792
+This is the cockpit.
+
+14
+00:00:59,792 --> 00:01:13,943
+Every agent has a lifecycle state, an accountable business owner, and a technology profile: S A P, Salesforce, a custom platform, or hybrids with Amazon or Google cloud.
+
+15
+00:01:13,943 --> 00:01:20,474
+The advisor answers questions in plain language, but it is strictly read only.
+
+16
+00:01:20,474 --> 00:01:27,676
+It plans typed look ups, shows you its trace, and politely refuses to retire anything.
+
+17
+00:01:27,676 --> 00:01:31,946
+Decisions belong to people, through governed steps.
+
+18
+00:01:32,962 --> 00:01:36,711
+The architecture is drawn with clear boundaries.
+
+19
+00:01:36,711 --> 00:01:43,663
+The control plane is the only place with authority: it enforces roles and state machines.
+
+20
+00:01:43,663 --> 00:01:46,084
+The runtime is a local sandbox.
+
+21
+00:01:46,084 --> 00:01:52,489
+The agent platforms are modelled, shown with a dashed border, and never contacted.
+
+22
+00:01:52,489 --> 00:01:55,223
+A legend explains every line style.
+
+23
+00:01:55,223 --> 00:01:59,675
+On a phone the same diagrams switch to a vertical layout.
+
+24
+00:01:59,675 --> 00:02:09,516
+The most important idea on this page: some components are shared by many agents, and those must survive any single retirement.
+
+25
+00:02:11,459 --> 00:02:15,082
+Retirement starts long before the switch off.
+
+26
+00:02:15,082 --> 00:02:22,650
+Every agent passes four human gates: validation, security, architecture and business approval.
+
+27
+00:02:22,650 --> 00:02:35,935
+Moving from pilot to production now also needs a promotion signal, built from evaluation scores, error rates, cost per successful outcome and open security findings.
+
+28
+00:02:35,935 --> 00:02:39,317
+Signals are recommendations with evidence.
+
+29
+00:02:39,317 --> 00:02:42,537
+They never change a state by themselves.
+
+30
+00:02:42,537 --> 00:02:44,389
+A person still decides.
+
+31
+00:03:51,726 --> 00:03:57,011
+Cost and value belong to a business owner, not to the platform team.
+
+32
+00:03:57,011 --> 00:04:08,435
+The portfolio view shows usage, cost, cost per outcome, quality and signals for every agent, and charges the cost back to the owning business unit.
+
+33
+00:04:08,435 --> 00:04:21,646
+This is where a retirement conversation begins: an agent with falling usage, a budget overrun, drifting quality or missing business value becomes a deprecation candidate.
+
+34
+00:04:21,646 --> 00:04:24,211
+A recommendation, never an order.
+
+35
+00:04:25,737 --> 00:04:27,195
+People change jobs.
+
+36
+00:04:27,195 --> 00:04:34,560
+When the accountable owner leaves, the agent is not retired, and it is not left orphaned either.
+
+37
+00:04:34,560 --> 00:04:44,073
+Ownership becomes unavailable, access recertification opens, and delegated access granted on the leaver's behalf is flagged.
+
+38
+00:04:44,073 --> 00:04:52,128
+A new owner is assigned, the security reviewer recertifies every permission, and the agent keeps running.
+
+39
+00:04:52,128 --> 00:04:58,495
+Now watch the last step: a simulated tenant scan finds access that nobody declared.
+
+40
+00:04:58,495 --> 00:05:02,331
+This is how permissions get orphaned in real life.
+
+41
+00:05:16,392 --> 00:05:21,229
+The retirement journey starts with understanding the footprint.
+
+42
+00:05:21,229 --> 00:05:25,067
+What belongs only to this agent, and goes with it?
+
+43
+00:05:25,067 --> 00:05:28,751
+What is shared with other agents, and must stay?
+
+44
+00:05:28,751 --> 00:05:30,440
+And who depends on it?
+
+45
+00:05:30,440 --> 00:05:36,965
+Before anyone says yes, the people and systems that rely on this agent must be known.
+
+46
+00:05:36,965 --> 00:05:44,718
+Shared S A P and cloud credentials are detached, never deleted, because other agents still need them.
+
+47
+00:07:16,794 --> 00:07:17,981
+Next, the plan.
+
+48
+00:07:17,981 --> 00:07:29,609
+First, the people who use the agent are told: a usage report lists consumers and delegation chains, and a notice window gives them time to prepare.
+
+49
+00:07:29,609 --> 00:07:36,017
+Only the security reviewer can waive that notice, and only with a written reason.
+
+50
+00:07:36,017 --> 00:07:39,656
+A dry run proves the plan changes nothing yet.
+
+51
+00:07:39,656 --> 00:07:46,775
+Then approvals: each approval comes from a different role, and is bound to the exact plan.
+
+52
+00:07:46,775 --> 00:07:51,759
+If a dependency changes afterwards, the approval becomes stale.
+
+53
+00:08:12,745 --> 00:08:13,851
+Now execution.
+
+54
+00:08:13,851 --> 00:08:24,437
+Watch what happens when the operator tries to run immediately: the system refuses, because the consumer notice period is still active.
+
+55
+00:08:24,437 --> 00:08:27,834
+Business rules are enforced, not suggested.
+
+56
+00:08:27,834 --> 00:08:33,048
+We advance the simulated calendar by fourteen days, and run again.
+
+57
+00:08:33,048 --> 00:08:36,602
+New requests are closed first, in a brownout.
+
+58
+00:08:36,602 --> 00:08:47,030
+Then finance obligations are resolved, access is revoked, the runtime is stopped, artifacts are archived and registries are updated.
+
+59
+00:08:47,030 --> 00:08:52,718
+Every step is persisted and recorded in a tamper evident evidence chain.
+
+60
+00:08:58,201 --> 00:09:00,986
+A command finishing is not success.
+
+61
+00:09:00,986 --> 00:09:08,228
+Verification attempts every exposed path to the retired agent, and each one must be denied.
+
+62
+00:09:08,228 --> 00:09:13,082
+S A P, Microsoft Entra and tool access attempts are rejected.
+
+63
+00:09:13,082 --> 00:09:22,234
+Each cleanup item, such as memory, storage, credentials, gateway targets and registries, is verified and evidenced.
+
+64
+00:09:22,234 --> 00:09:29,475
+And the surviving agents are compared with their baseline, to prove nobody else was harmed.
+
+65
+00:09:30,499 --> 00:09:34,928
+Here is the part that makes retirement a business control.
+
+66
+00:09:34,928 --> 00:09:42,793
+The undeclared access found earlier is still active, so the independent validator's closure is refused.
+
+67
+00:09:42,793 --> 00:09:45,466
+There is no accept the risk button.
+
+68
+00:09:45,466 --> 00:09:48,292
+The security reviewer must revoke it.
+
+69
+00:09:48,292 --> 00:09:56,768
+Then both sides sign off: the business owner confirms the business is covered, and I T confirms access is gone.
+
+70
+00:09:56,768 --> 00:10:03,488
+Only then can an independent validator, who is never the executor, close the retirement.
+
+71
+00:10:30,421 --> 00:10:35,590
+Closure is accepted, with fifteen criteria met and evidence for each.
+
+72
+00:10:35,590 --> 00:10:44,729
+The retirement report records why the agent was retired, who was accountable, what the successor is, and what was removed.
+
+73
+00:10:44,729 --> 00:10:50,272
+The business owner adds lessons learned, so the next retirement is better.
+
+74
+00:10:50,272 --> 00:10:54,617
+A machine readable manifest tells successors what changed.
+
+75
+00:10:54,617 --> 00:10:59,336
+And the whole story can be exported as tamper evident evidence.
+
+76
+00:11:17,346 --> 00:11:19,308
+You can try this yourself.
+
+77
+00:11:19,308 --> 00:11:29,947
+The simulations library covers failures and edge cases: stale approvals, legal holds, unexpected consumers, partial failures and restoration.
+
+78
+00:11:29,947 --> 00:11:41,416
+The identity scenario shows before and after permission views, clearly labelled as simulated revocation in a synthetic S A P and Microsoft Entra ledger.
+
+79
+00:11:55,418 --> 00:12:02,533
+For assurance, every action is a hash chained evidence event, and the chain is verified live.
+
+80
+00:12:02,533 --> 00:12:08,118
+We are honest about limits: it is tamper evident, not proof of who acted.
+
+81
+00:12:08,118 --> 00:12:10,949
+Acceptance criteria show what passed.
+
+82
+00:12:10,949 --> 00:12:18,294
+And findings whose source document is missing are shown as source missing, rather than invented.
+
+83
+00:12:24,649 --> 00:12:36,642
+Finally, the design is compared with industry and research guidance, from cloud providers, identity vendors, standards bodies and frontier A I labs.
+
+84
+00:12:36,642 --> 00:12:47,744
+The core lifecycle is the same everywhere: run, review, deprecate and notify, decommission, close and preserve, and respond to incidents.
+
+85
+00:12:47,744 --> 00:12:53,903
+The sources tab states what each source says and what is, and is not, built.
+
+86
+00:12:53,903 --> 00:12:55,929
+No compliance is claimed.
+
+87
+00:12:57,605 --> 00:12:58,393
+To close.
+
+88
+00:12:58,393 --> 00:13:03,648
+Agent retirement is a business process with technical proof.
+
+89
+00:13:03,648 --> 00:13:05,925
+Accountable owners decide.
+
+90
+00:13:05,925 --> 00:13:07,589
+Consumers are told.
+
+91
+00:13:07,589 --> 00:13:09,779
+Obligations are resolved.
+
+92
+00:13:09,779 --> 00:13:15,559
+Access disappears everywhere, while shared services are protected.
+
+93
+00:13:15,559 --> 00:13:21,865
+An independent validator closes it, and the organization learns from it.
+
+94
+00:13:21,865 --> 00:13:23,879
+Thank you for watching.
+
+95
+00:13:23,879 --> 00:13:29,309
+The workbench is live, synthetic, and open for you to explore.
+
+96
+00:13:38,148 --> 00:13:38,892
+Part two.
+
+97
+00:13:38,892 --> 00:13:42,526
+Now we run the whole life of an agent, live.
+
+98
+00:13:42,526 --> 00:13:52,109
+We register a brand new agent, pass its gates, deploy it, run it, suspend it in an emergency, and finally retire it.
+
+99
+00:13:52,109 --> 00:14:01,031
+Then we retire a finance agent that other teams depend on, where people must acknowledge, and money is owed.
+
+100
+00:14:01,031 --> 00:14:08,383
+And we finish with failures and edge cases, because real retirements rarely go perfectly.
+
+101
+00:14:19,642 --> 00:14:20,501
+Onboarding.
+
+102
+00:14:20,501 --> 00:14:23,392
+An agent owner registers a new agent.
+
+103
+00:14:23,392 --> 00:14:34,096
+It starts as proposed, and immediately receives its own identity, a least privilege grant, dedicated components, and a retirement policy.
+
+104
+00:14:34,096 --> 00:14:37,065
+Notice that we plan the exit at birth.
+
+105
+00:14:37,065 --> 00:14:45,737
+Its dependencies are only declared until runtime observation confirms them, because a declaration is not proof.
+
+106
+00:14:55,172 --> 00:14:59,084
+The agent moves through development and validation.
+
+107
+00:14:59,084 --> 00:15:10,360
+Each of the four gates needs a different role: the independent validator, the security reviewer, the architecture reviewer, and the business owner.
+
+108
+00:15:10,360 --> 00:15:11,587
+It enters pilot.
+
+109
+00:15:11,587 --> 00:15:13,351
+Then we try production.
+
+110
+00:15:13,351 --> 00:15:24,704
+All four human gates passed, and still the platform refuses, because the promotion signal says there is no evidence of quality, cost and safety yet.
+
+111
+00:15:24,704 --> 00:15:29,076
+Good governance can say no even when everyone has signed.
+
+112
+00:16:12,431 --> 00:16:16,569
+A pilot agent can be deployed by the execution operator.
+
+113
+00:16:16,569 --> 00:16:23,367
+Requests go through the gateway, which checks the lifecycle state before admitting anything.
+
+114
+00:16:23,367 --> 00:16:29,278
+The agent calls its tools through a shared tool layer that authorizes each call.
+
+115
+00:16:29,278 --> 00:16:35,042
+Execution here is deterministic and labelled; no live model inference is used.
+
+116
+00:16:58,527 --> 00:17:02,984
+Something looks wrong, so security suspends the agent.
+
+117
+00:17:02,984 --> 00:17:05,789
+Suspension is the emergency brake.
+
+118
+00:17:05,789 --> 00:17:12,226
+It is reversible, it is immediate, and it does not change the lifecycle state.
+
+119
+00:17:12,226 --> 00:17:15,032
+Watch: the next request is denied.
+
+120
+00:17:15,032 --> 00:17:17,920
+Then the business owner resumes it.
+
+121
+00:17:17,920 --> 00:17:26,833
+Keeping this separate from retirement is deliberate: stopping an agent is easy, retiring it properly is not.
+
+122
+00:17:47,264 --> 00:17:48,851
+Now the pilot ends.
+
+123
+00:17:48,851 --> 00:18:00,715
+The same governed path applies: footprint, plan, dry run, approvals by role, execution, verification, and closure by an independent validator.
+
+124
+00:18:00,715 --> 00:18:13,329
+Even for a pilot, the identity is revoked, dedicated resources are cleaned up and verified, and shared platform components are detached, never deleted.
+
+125
+00:19:35,004 --> 00:19:38,369
+Now a real business case: the accrual agent.
+
+126
+00:19:38,369 --> 00:19:42,806
+It proposes period end accruals, so finance depends on it.
+
+127
+00:19:42,806 --> 00:19:46,554
+The period close application consumes its output.
+
+128
+00:19:46,554 --> 00:19:53,055
+The plan is blocked until the owners acknowledge a migration arrangement, in writing.
+
+129
+00:19:53,055 --> 00:19:57,644
+Because the risk is high, three approver roles are required.
+
+130
+00:19:57,644 --> 00:20:02,999
+Open finance obligations are resolved before anything is switched off.
+
+131
+00:20:02,999 --> 00:20:15,007
+And retirement is not necessarily forever: the archive is verified, and the agent can be restored with brand new credentials, never by reviving the old ones.
+
+132
+00:22:07,390 --> 00:22:09,252
+Failures and edge cases.
+
+133
+00:22:09,252 --> 00:22:14,216
+If a dependency changes after approval, the approval goes stale.
+
+134
+00:22:14,216 --> 00:22:18,869
+If we do not know who uses a component, we do not delete it.
+
+135
+00:22:18,869 --> 00:22:30,349
+If an unexpected caller appears during the brownout, the retirement stops and the assessment reopens, because there is a customer nobody knew about.
+
+136
+00:22:30,349 --> 00:22:33,141
+And work in flight is never cut off.
+
+137
+00:23:21,666 --> 00:23:27,573
+A legal hold overrides disposal: records are retained, whatever the plan says.
+
+138
+00:23:27,573 --> 00:23:36,508
+A partial failure stops the run, persists what was done, and requires recovery with evidence, never a silent rollback.
+
+139
+00:23:36,508 --> 00:23:45,671
+We saw suspension earlier, and here restoration again, proving that retirement can be reversed through a controlled path.
+
+140
+00:24:36,453 --> 00:24:42,267
+The shared platform credential cannot be retired while other agents still use it.
+
+141
+00:24:42,267 --> 00:24:44,779
+It needs its own separate decision.
+
+142
+00:24:44,779 --> 00:24:50,161
+And the same governance applies on every platform profile, here Salesforce.
+
+143
+00:24:50,161 --> 00:24:58,989
+Shared infrastructure is the part of retirement that most often hurts the business, and the platform protects it by design.
+
+144
+00:25:17,997 --> 00:25:20,297
+That was the full lifecycle.
+
+145
+00:25:20,297 --> 00:25:22,679
+We planned the exit at birth.
+
+146
+00:25:22,679 --> 00:25:25,061
+Gates and signals can say no.
+
+147
+00:25:25,061 --> 00:25:27,443
+Suspension is not retirement.
+
+148
+00:25:27,443 --> 00:25:34,506
+Dependants acknowledged, money was resolved, access disappeared, and evidence remains.
+
+149
+00:25:34,506 --> 00:25:37,627
+Retirement is not the end of an agent.
+
+150
+00:25:37,627 --> 00:25:42,473
+It is the moment the organization proves it was in control.
+
+151
+00:25:49,040 --> 00:25:52,655
+Retirement decisions do not wait for a laptop.
+
+152
+00:25:52,655 --> 00:26:04,761
+On a phone, the same cockpit adapts: the sidebar collapses, metrics sit two per row, buttons are large enough to tap, and tables and tabs scroll sideways.
+
+153
+00:26:04,761 --> 00:26:10,106
+An owner can review the advisor's answer and sign off from anywhere.
+
+154
+00:26:18,987 --> 00:26:23,284
+The architecture diagram switches to a vertical layout.
+
+155
+00:26:23,284 --> 00:26:37,113
+The fifteen agents collapse into technology groups, while the trust boundaries stay: control plane, runtime sandbox, and the dashed, modelled platforms that are never contacted.
+
+156
+00:26:37,113 --> 00:26:41,488
+Swipe sideways to pan, and a legend explains every line.
+
+157
+00:26:42,503 --> 00:26:51,087
+And the retirement footprint: what goes with the agent, what stays because others share it, and who depends on it.
+
+158
+00:26:51,087 --> 00:26:57,110
+The decision stays human, and the evidence is the same, whatever device you use.
