@@ -71,6 +71,14 @@ def approve_all(pg):
             pg.wait_for_timeout(3000)
 
 
+def wait_text(pg, text, timeout=30000):
+    """Wait for text to be rendered (Streamlit reruns finish asynchronously; a fixed pause is flaky)."""
+    try:
+        pg.wait_for_function("(t) => (document.querySelector('[data-testid=stMain]')||document.body).innerText.replace(/[*`]/g,'').includes(t)", arg=text, timeout=timeout)
+    except Exception:
+        pass
+
+
 def btn(pg, name, exact=False, timeout=60000, wait=True):
     b = pg.get_by_role("button", name=name, exact=exact).first
     b.wait_for(timeout=timeout)
@@ -132,6 +140,8 @@ def p_sweep(p):
             t = main(pg)
             ck(f"page /{n} renders without error", not e and len(t) > 300, e or f"{len(t)} chars")
             ck(f"page /{n} footer/disclaimer present", "Demo and learning" in t or "synthetic" in t.lower())
+            if n == "journey-1":
+                wait_text(pg, "Dedicated", 30000)          # the footprint tabs render after the data loads
             tabs = pg.get_by_role("tab")
             k = tabs.count()
             for i in range(k):
@@ -268,7 +278,7 @@ def journey(p, a):
         ck(f"{a} stage4 all denied paths", "All denied as expected" in t, "")
         ck(f"{a} stage4 no regressions vs baseline", "identical to baseline" in t, "")
         btn(pg, re.compile(r"Continue to stage 5")); settle(pg, 4000)
-        btn(pg, "Close retirement as independent validator"); settle(pg, 3000)
+        btn(pg, "Close retirement as independent validator"); wait_text(pg, "Closure ACCEPTED", 45000); settle(pg, 2500)
         t = stage_text(pg, 5, "close", a)
         ck(f"{a} closure accepted", "Closure ACCEPTED" in t)
         ck(f"{a} what-changed table + agent artifacts retired", "What changed" in t and (f"COMP-ART-{a}" in t or f"COMP-GRANT-{a}" in t), "")
@@ -486,19 +496,19 @@ def p_identity(p):
         ck("guided navigation path is shown", "Retirement journey" in t and "Hands-on simulations" in t)
         t = plain(pg)
         ck("A012 in focus, owner in place", "Accountable owner of A012: Finance Controller" in t and "ownership CERTIFIED" in t, t[t.find("Accountable"):][:300])
-        btn(pg, "Owner leaves"); settle(pg, 2500)
+        btn(pg, "Owner leaves"); wait_text(pg, "Retirement triggered"); settle(pg, 1200)
         t = plain(pg)
         ck("owner left: no retirement triggered", "Retirement triggered: False" in t, t[:400])
         ck("agent still PRODUCTION, ownership unavailable", "OWNER_UNAVAILABLE" in t and "agent lifecycle PRODUCTION" in t, t[:600])
         ck("recertification open", "Access recertification OPEN" in t)
         pick(pg, "New owner", r"Deputy")
-        btn(pg, "Reassign ownership"); settle(pg, 2500)
+        btn(pg, "Reassign ownership"); wait_text(pg, "PENDING_RECERTIFICATION"); settle(pg, 1200)
         t = plain(pg)
         ck("ownership reassigned, pending recertification", "PENDING_RECERTIFICATION" in t and "Deputy Finance Controller" in t, t[:500])
-        btn(pg, re.compile("Recertify access")); settle(pg, 2500)
+        btn(pg, re.compile("Recertify access")); wait_text(pg, "Recertified:"); settle(pg, 1200)
         t = plain(pg)
         ck("access recertified, agent untouched", "Recertified:" in t and "agent lifecycle PRODUCTION" in t and "1 REVOKED" in t, t[:700])
-        btn(pg, "Simulate undeclared access"); settle(pg, 2500)
+        btn(pg, "Simulate undeclared access"); wait_text(pg, "1 undeclared"); settle(pg, 1200)
         t = plain(pg)
         ck("undeclared access added to the permission view", "1 undeclared" in t, t[:900])
         # execute the governed retirement through the journey (same sandbox)
@@ -519,9 +529,9 @@ def p_identity(p):
         go_identity()
         t = plain(pg)
         ck("residual undeclared access shown, closure blocked notice", "closure is blocked (criterion C10)" in t, t[-900:])
-        btn(pg, re.compile("Require joint IT")); settle(pg, 2500)
-        btn(pg, "Business sign-off"); settle(pg, 2500)
-        btn(pg, "IT sign-off"); settle(pg, 2500)
+        btn(pg, re.compile("Require joint IT")); wait_text(pg, "Business: pending"); settle(pg, 1200)
+        btn(pg, "Business sign-off"); wait_text(pg, "Business: owner.finance"); settle(pg, 1500)
+        btn(pg, "IT sign-off"); wait_text(pg, "IT / security: sec.reviewer"); settle(pg, 1200)
         t = plain(pg)
         dump("identity_signoff.txt", t)
         ck("both sign-offs recorded", "Business: owner.finance" in t and "IT / security: sec.reviewer" in t, t[-500:])
@@ -532,11 +542,11 @@ def p_identity(p):
         ck("closure refused while residual access exists", "Closure ACCEPTED" not in t and ("CLOSURE_CRITERIA_UNMET" in t or "C10" in t), t[-700:])
         dump("identity_closure_blocked.txt", t)
         go_identity()
-        btn(pg, re.compile(r"Revoke ENT-A012-SHADOW")); settle(pg, 3000)
+        btn(pg, re.compile(r"Revoke ENT-A012-SHADOW")); wait_text(pg, "Residual scan clean"); settle(pg, 1200)
         t = plain(pg)
         ck("residual scan clean after revocation", "Residual scan clean" in t, t[-600:])
         nav(pg, "journey-5", 4000)
-        btn(pg, "Close retirement as independent validator"); settle(pg, 3500)
+        btn(pg, "Close retirement as independent validator"); wait_text(pg, "Closure ACCEPTED"); settle(pg, 1500)
         t = main(pg)
         dump("identity_closed.txt", t)
         ck("closure ACCEPTED after resolution + sign-off", "Closure ACCEPTED" in t and not errs(pg), t[-500:])
@@ -544,7 +554,7 @@ def p_identity(p):
         t = plain(pg)
         ck("after view: all agent-specific REVOKED, shared DETACHED, none ACTIVE for A012", "DETACHED" in t or "REVOKED" in t, t[-500:])
         pass
-        btn(pg, "Attempt access"); settle(pg, 2500)
+        btn(pg, "Attempt access"); wait_text(pg, "REJECTED"); settle(pg, 1200)
         t = main(pg)
         ck("post-closure access attempt REJECTED", "REJECTED" in t, t[-400:])
         pg.screenshot(path=str(out / "identity_final.png"), full_page=True)

@@ -44,7 +44,7 @@ def agent_tab(aid):
     U.kpis([("Invocations (30d)", f"{int(w['invocations'].sum()):,}"), ("Total cost (30d)", f"${w['total_cost_usd'].sum():,.0f}"),
             ("Cost / successful outcome", f"${w['total_cost_usd'].sum() / succ:.3f}" if succ else "-"), ("Eval score", f"{d['eval_score'].iloc[-1]:.3f}"),
             ("p95 latency", f"{int(w['p95_latency_ms'].mean())} ms"), ("Budget used", f"{v['assessment']['budget'].get('pct_of_budget', 0)}%")])
-    st.markdown("#### Active signals (recommendations — never change state on their own)")
+    st.markdown("## Active signals (recommendations — never change state on their own)")
     if not v["signals"]:
         st.success("No active lifecycle signals under the current thresholds.")
     for x in v["signals"]:
@@ -83,7 +83,7 @@ def agent_tab(aid):
         st.bar_chart(d[["policy_denies", "guardrail_hits", "injection_flags"]].tail(30))
         st.markdown(f"**Business KPI vs target** — {rec[-1]['kpi_name']}")
         st.line_chart(d[["kpi_value", "kpi_target"]])
-    st.markdown("#### Version lineage")
+    st.markdown("## Version lineage")
     U.df(ops["lineage"], ["version", "agent_version", "sdk_version", "model_preset", "prompt_version", "tool_schema_version"])
     cat = (v.get("catalogue") or {}).get(ops["model_preset"])
     if cat:
@@ -119,13 +119,13 @@ def portfolio_tab():
                                 "eval score": r["eval_score"], "threshold": r["pass_threshold"], "budget used %": r["budget_pct"], "signals": ", ".join(r["signals"]) or "—"} for r in sel]),
                  use_container_width=True, hide_index=True)
     st.caption("Click a column header to sort. Cost per outcome = total cost ÷ successful outcomes over the last 30 simulated days.")
-    st.markdown("#### Chargeback by business owner (last 30 simulated days)")
+    st.markdown("## Chargeback by business owner (last 30 simulated days)")
     cb = pd.DataFrame(p["chargeback"])
     if not cb.empty:
         st.dataframe(cb.assign(agents=cb["agents"].map(", ".join))[["owner", "agents", "cost_30d", "share_pct", "invocations_30d"]].rename(columns={"cost_30d": "cost 30d ($)", "share_pct": "share %"}),
                      use_container_width=True, hide_index=True)
         st.bar_chart(cb.set_index("owner")[["cost_30d"]])
-    st.markdown("#### Active lifecycle signals")
+    st.markdown("## Active lifecycle signals")
     U.df([{"agent": x["agent"], "signal": x["type"], "severity": x["severity"], "recommendation": x["recommendation"], "why": "; ".join(x["reasons"])} for x in p["signals"]])
     c = U.get("/ops/config")
     with st.expander("Thresholds, defaults and model catalogue (synthetic) — one config, recorded in evidence"):
@@ -148,7 +148,7 @@ def cleanup_panel(aid):
     c = U.get(f"/cleanup/{aid}", fresh=True)
     if not c:
         return
-    st.markdown("#### Dedicated-component cleanup (explicit, verified, evidenced)")
+    st.markdown("## Dedicated-component cleanup (explicit, verified, evidenced)")
     U.badges("SIMULATED")
     U.df([{"item": r["item"], "scope": r["scope"], "step": r["step"], "state": r["state"], "verified": "✅" if r["verified"] and r["state"] != "ACTIVE" else "—",
            "effect at retirement": r.get("effect", "")} for r in c["preview"]])
@@ -173,7 +173,7 @@ def findings_panel():
     st.dataframe(pd.DataFrame([{"id": r["finding_id"], "title": r["title"], "origin": r["origin"], "resolution / decision": r["resolution / design decision"],
                                 "evidence": r["implementation or test evidence"], "status": r["status"]} for r in have]), use_container_width=True, hide_index=True)
     if miss:
-        st.markdown("#### Source missing")
+        st.markdown("## Source missing")
         by = {}
         for r in miss:
             by.setdefault(r["expected_source_path"], []).append(r["finding_id"])
@@ -188,7 +188,7 @@ def findings_panel():
 
 # ====================================================================== retirement practices (notice, chains, incidents, report) and sources
 def notice_panel(rid, aid, state):
-    st.markdown("#### Consumer notice, usage and delegation chains (industry practice: announce before retiring)")
+    st.markdown("## Consumer notice, usage and delegation chains (industry practice: announce before retiring)")
     use = U.get(f"/notice/{aid}/usage", fresh=True)
     nt = U.get(f"/retirements/{rid}/notice", fresh=True)
     if use:
@@ -222,7 +222,7 @@ def notice_panel(rid, aid, state):
 
 
 def incident_panel(aid):
-    st.markdown("#### Incidents (response and post-incident review)")
+    st.markdown("## Incidents (response and post-incident review)")
     incs = [i for i in (U.get("/incidents", fresh=True) or []) if i.get("agent") == aid or i.get("resource") == aid]
     U.df([{"id": i["id"], "source": i["source"], "severity": i["severity"], "state": i["state"], "blocks closure": "yes" if i["blocks_closure"] else "no", "title": i["title"]} for i in incs])
     c1, c2 = st.columns(2)
@@ -246,7 +246,7 @@ def report_panel(rid):
     r = U.get(f"/retirements/{rid}/report", fresh=True)
     if not r:
         return
-    st.markdown("#### Retirement report and knowledge handover")
+    st.markdown("## Retirement report and knowledge handover")
     st.caption("Generated at closure from the retirement record, closure evidence and synthetic telemetry; preserved with the evidence chain.")
     U.kpis([("Successor", r["successor"] or "-"), ("Consumers notified", "yes" if r["consumers"]["notified"] else "no"), ("Tools revoked", len(r["manifest"]["tools_revoked"])), ("Criteria met", len(r["closure"]["criteria_met"]))])
     st.markdown(f"**Why:** {r['reason']} · **Accountable owner:** {r['accountable_owner']} · **Validator:** {r['validator']}")
@@ -267,9 +267,9 @@ def practices_tab():
     import practices as P
     st.markdown("**Industry and research practices on agent retirement, and how ALDW aligns.** The summary describes the core lifecycle; the table lists each source with what it says, what ALDW does about it, and the caveat.")
     st.warning(P.HONESTY)
-    st.markdown("#### Core lifecycle (industry terms to ALDW)")
+    st.markdown("## Core lifecycle (industry terms to ALDW)")
     st.dataframe(pd.DataFrame(P.LIFECYCLE, columns=["stage", "industry term", "ALDW state / mechanism", "controls and gates", "evidence"]), use_container_width=True, hide_index=True)
-    st.markdown("#### Sources")
+    st.markdown("## Sources")
     stat = sorted({p[6] for p in P.PRACTICES})
     f = st.multiselect("ALDW status", stat, default=stat, key="pr_status")
     rows = [p for p in P.PRACTICES if p[6] in f]
@@ -278,5 +278,5 @@ def practices_tab():
     for p in rows:
         with st.expander(f"{p[0]} · {p[2]} - {p[1]}"):
             st.markdown(f"**What it says (retirement):** {p[5]}  \n**ALDW:** {p[6]} - {p[7]}  \n**Caveat:** {p[8]}  \n[{p[4]}]({p[4]})")
-    st.markdown("#### Not built (roadmap, not claimed)")
+    st.markdown("## Not built (roadmap, not claimed)")
     st.dataframe(pd.DataFrame(P.ROADMAP, columns=["item", "why not built"]), use_container_width=True, hide_index=True)

@@ -15,25 +15,29 @@ DOCS = ROOT / "docs"
 CSS = """<style>
 :root{--ink:#1b2733;--muted:#5b6b7b;--line:#d5dde8;--brand:#1f4e79;--soft:#f3f6fa}
 .block-container{padding-top:4.2rem;max-width:1500px}
-.eyebrow{font-size:.68rem;letter-spacing:.14em;font-weight:700;color:#5b6b7b;text-transform:uppercase}
+.eyebrow{font-size:.76rem;letter-spacing:.12em;font-weight:700;color:#5b6b7b;text-transform:uppercase}
 .logo{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:#1f4e79;color:#fff;font-weight:800;font-size:.95rem;letter-spacing:0;position:relative;margin-right:10px;vertical-align:middle}
 .logo:after{content:"";position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#2e8b3d;border:2px solid #fff}
 .hdr{display:flex;align-items:center;margin-bottom:.4rem}
 .ttl{font-size:1.9rem;font-weight:800;line-height:1.15;color:var(--ink);margin:.1rem 0 .3rem}
-.banner{border:1px solid #f0d9a8;background:#fff8e6;color:#6b4a00;border-radius:6px;padding:5px 12px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:.2rem 0 .6rem}
-.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.72rem;font-weight:700;margin-right:4px;color:#fff}
-.b-syn{background:#7a4fb5}.b-loc{background:#2e7d32}.b-sim{background:#1565c0}.b-demo{background:#b26a00}.b-none{background:#6b7785}.b-bad{background:#b3261e}.b-ok{background:#2e7d32}.b-warn{background:#b26a00}
+h1.ttl{padding:0}
+[data-testid="stMain"] h2{font-size:1.25rem;font-weight:700;padding:.7rem 0 .25rem}
+[data-testid="stHeaderActionElements"]{display:none}
+.mobhint{display:none;font-size:.8rem;color:#33424f;background:#eef4fb;border:1px solid #b9cfe6;border-radius:8px;padding:6px 10px;margin:.2rem 0 .5rem}
+.banner{border:1px solid #f0d9a8;background:#fff8e6;color:#6b4a00;border-radius:6px;padding:5px 12px;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:.2rem 0 .6rem}
+.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.78rem;font-weight:700;margin-right:4px;color:#fff}
+.b-syn{background:#7a4fb5}.b-loc{background:#2e7d32}.b-sim{background:#1565c0}.b-demo{background:#9a5b00}.b-none{background:#6b7785}.b-bad{background:#b3261e}.b-ok{background:#2e7d32}.b-warn{background:#9a5b00}
 .card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;min-height:150px}
 .card.active{border-color:#1f4e79;background:#eef4fb;box-shadow:0 0 0 1px #1f4e79 inset}
 .card h4{margin:.1rem 0 .35rem;font-size:1rem}
-.card .lead{font-size:.72rem;font-weight:700;color:#1f4e79;text-transform:uppercase;letter-spacing:.06em}
+.card .lead{font-size:.78rem;font-weight:700;color:#1f4e79;text-transform:uppercase;letter-spacing:.06em}
 .card p{font-size:.84rem;color:#33424f;margin:.2rem 0}
-.stagebar{font-size:.7rem;letter-spacing:.1em;font-weight:700;color:#5b6b7b;text-transform:uppercase}
-.step{display:inline-block;padding:4px 10px;border-radius:14px;font-size:.74rem;font-weight:700;margin:2px 3px 2px 0;border:1px solid var(--line);background:#fff;color:#33424f}
+.stagebar{font-size:.76rem;letter-spacing:.1em;font-weight:700;color:#5b6b7b;text-transform:uppercase}
+.step{display:inline-block;padding:4px 10px;border-radius:14px;font-size:.8rem;font-weight:700;margin:2px 3px 2px 0;border:1px solid var(--line);background:#fff;color:#33424f}
 .step.on{background:#1f4e79;color:#fff;border-color:#1f4e79}.step.done{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20}
-.pill{display:inline-block;padding:1px 8px;border-radius:9px;font-size:.72rem;font-weight:700;background:#e3f0fb;color:#0b4a82;margin-right:4px}
+.pill{display:inline-block;padding:1px 8px;border-radius:9px;font-size:.78rem;font-weight:700;background:#e3f0fb;color:#0b4a82;margin-right:4px}
 .pill.rev{background:#e8f5e9;color:#1b5e20}.pill.irr{background:#fde7e7;color:#8c1d18}
-.foot{font-size:.74rem;color:#5b6b7b;border-top:1px solid var(--line);margin-top:2rem;padding-top:.6rem}
+.foot{font-size:.8rem;color:#5b6b7b;border-top:1px solid var(--line);margin-top:2rem;padding-top:.6rem}
 .chip{display:inline-block;border:1px solid #b9cfe6;color:#1f4e79;background:#fff;border-radius:6px;padding:3px 9px;font-size:.78rem;margin:2px 4px 2px 0}
 .small{font-size:.8rem;color:#5b6b7b}
 .legend{border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 10px;margin:.3rem 0 .6rem}
@@ -49,14 +53,16 @@ CSS = """<style>
  [data-testid="stGraphVizChart"] svg{min-width:480px}
 }
 @media (max-width:640px){
+ .mobhint{display:block}
+ [role="tab"],[data-testid="stExpander"] summary,[data-baseweb="select"]>div,[data-baseweb="input"]{min-height:44px}
  .block-container{padding:3.2rem .7rem 3rem}
  .ttl{font-size:1.3rem}
- .eyebrow{font-size:.6rem;letter-spacing:.08em}
- .banner{font-size:.62rem;letter-spacing:.03em;padding:5px 8px}
+ .eyebrow{font-size:.75rem;letter-spacing:.06em}
+ .banner{font-size:.75rem;letter-spacing:.02em;padding:5px 8px}
  .card{min-height:0;padding:10px 11px}
- .step{font-size:.68rem;padding:3px 7px}
- .badge{font-size:.66rem;padding:2px 7px}
- .foot{font-size:.68rem}
+ .step{font-size:.75rem;padding:3px 7px}
+ .badge{font-size:.75rem;padding:2px 7px}
+ .foot{font-size:.75rem}
  [data-testid="stMetricValue"]{font-size:1.15rem}
  [data-testid="stMetricLabel"]{font-size:.72rem}
  .stButton>button,.stDownloadButton>button{width:100%;min-height:44px}
@@ -149,7 +155,8 @@ def last_action_note():
 # ---------------------------------------------------------------- layout
 def header(crumb, title, subtitle=None):
     st.markdown(f'<div class="eyebrow"><span class="logo">A</span>HOME / ALDW / {crumb}</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="ttl">{title}</div>', unsafe_allow_html=True)
+    st.markdown(f'<h1 class="ttl">{title}</h1>', unsafe_allow_html=True)
+    st.markdown('<div class="mobhint">Tap <b>»</b> at the top-left to open the menu: retirement journey, build, operate, architecture.</div>', unsafe_allow_html=True)
     if subtitle:
         st.markdown(f'<div class="small">{subtitle}</div>', unsafe_allow_html=True)
     st.markdown('<div class="banner">Synthetic data · no live SAP / Salesforce / cloud connection · live model inference on hold · simulated business calendar' + (" · hosted private sandbox" if C.HOSTED else "") + '</div>', unsafe_allow_html=True)
@@ -232,6 +239,8 @@ def diagram(dot, caption=None, container=None):
         st.markdown(D.legend_html(), unsafe_allow_html=True)
         if caption:
             st.caption(caption)
+        with st.expander("Text description of this diagram (for screen readers)"):
+            st.markdown(D.describe(dot))
 
 
 def df(rows, cols=None, height=None):

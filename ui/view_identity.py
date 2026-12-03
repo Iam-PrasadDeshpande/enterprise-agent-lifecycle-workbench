@@ -49,7 +49,7 @@ def render():
     ow = U.get("/identity/owners", fresh=True)
     if not L or not ow:
         return
-    st.markdown("#### 1 · Owner leaves or changes role — no automatic retirement")
+    st.markdown("## 1 · Owner leaves or changes role — no automatic retirement")
     people = {p["id"]: p for p in ow["people"]}
     asg = next((x for x in ow["assignments"] if x["agent_id"] == agent), None)
     ag = next((a for a in U.get("/agents") or [] if a["id"] == agent), {})
@@ -68,24 +68,24 @@ def render():
     active = [p for p in ow["people"] if p["status"] == "ACTIVE" and (not asg or p["id"] != asg["owner"])]
     if active:
         new = c3.selectbox("New owner", [p["id"] for p in active], format_func=lambda i: people[i]["name"], key="idv_new")
-        if st.button("Reassign ownership", disabled=not asg or asg["status"] != "OWNER_UNAVAILABLE"):
+        if st.button("Reassign ownership", disabled=not asg or asg["status"] != "OWNER_UNAVAILABLE", help="First record that the accountable owner left (button above)."):
             if U.api("POST", "/identity/reassign", {"agent": agent, "new_owner": new}, role="BUSINESS_OWNER"):
                 U.refresh(); st.rerun()
     rc = next((x for x in ow["recertifications"] if x["agent_id"] == agent), None)
     if rc and rc["state"] == "OPEN":
         st.warning(f"Access recertification OPEN for {agent}: {len(rc['items'])} active entitlement(s). Reason: {rc['reason']}.")
-        if st.button("Recertify access (keep, re-issue the owner's delegation)", disabled=asg is None or asg["status"] != "PENDING_RECERTIFICATION"):
+        if st.button("Recertify access (keep, re-issue the owner's delegation)", disabled=asg is None or asg["status"] != "PENDING_RECERTIFICATION", help="Reassign ownership to an active person first."):
             ent = {e["id"]: e for e in L["view"]}
             dec = {i: ("REISSUE" if ent.get(i, {}).get("flag") else "KEEP") for i in rc["items"]}
             if U.api("POST", "/identity/recertify", {"agent": agent, "decisions": dec}, role="SECURITY_REVIEWER"):
                 U.refresh(); st.rerun()
     elif rc:
         st.success(f"Recertified: {rc['reason']}.")
-    st.markdown("#### 2 · Permission view — SAP · Microsoft Entra · delegated · MCP")
+    st.markdown("## 2 · Permission view — SAP · Microsoft Entra · delegated · MCP")
     perm_table(L["view"])
     with st.expander("What retirement would do to each entitlement (read-only preview)"):
         U.df([{"principal": r["principal"], "platform": r["platform"], "scope": r["scope"], "effect": r["effect"]} for r in L["preview"]])
-    st.markdown("#### 3 · After retirement — residual access and rejected attempts")
+    st.markdown("## 3 · After retirement — residual access and rejected attempts")
     st.caption(f"Residual scan applies once {agent} is retiring or retired. Execution label: `{L['execution']}`.")
     if L["residual"]:
         st.error(f"{len(L['residual'])} residual permission(s) — **closure is blocked (criterion C10)** until the security reviewer revokes them.")
@@ -105,7 +105,7 @@ def render():
         r = U.api("POST", f"/identity/attempt/{pick}", {}, role="EXEC_OPERATOR")
         if r:
             (st.success if r["result"] == "ACCEPTED" else st.error)(f"{pick}: {r['result']}" + (f" · {r['code']} · {r['msg']}" if r["result"] == "REJECTED" else ""))
-    st.markdown("#### 4 · Joint IT–business sign-off")
+    st.markdown("## 4 · Joint IT–business sign-off")
     rs = [r for r in (U.get("/retirements") or []) if r["scope_type"] == "AGENT" and r["target"] == agent]
     if not rs:
         st.caption("No retirement of this agent yet. Start it in the Retirement journey; open the sign-off here, then close in Stage 5.")
@@ -121,10 +121,10 @@ def render():
             e1, e2 = st.columns(2)
             e1.markdown(f"Business: **{(so['business'] or {}).get('by', 'pending')}**")
             e2.markdown(f"IT / security: **{(so['it'] or {}).get('by', 'pending')}**")
-            if e1.button("Business sign-off", disabled=bool(so["business"])):
+            if e1.button("Business sign-off", disabled=bool(so["business"]), help="Already signed by the business owner."):
                 if U.api("POST", f"/identity/signoff/{r['id']}", {"side": "BUSINESS"}, role="BUSINESS_OWNER"):
                     U.refresh(); st.rerun()
-            if e2.button("IT sign-off", disabled=bool(so["it"])):
+            if e2.button("IT sign-off", disabled=bool(so["it"]), help="Already signed by the security reviewer."):
                 if U.api("POST", f"/identity/signoff/{r['id']}", {"side": "IT"}, role="SECURITY_REVIEWER"):
                     U.refresh(); st.rerun()
             st.caption("Sign-offs are accepted only on VERIFYING evidence. The independent validator still performs closure in journey Stage 5.")

@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-02 15:36:18Z",
- "pytest": "104 passed, 10 warnings in 262.54s (0:04:22)",
+ "generated": "2026-12-02 19:41:34Z",
+ "pytest": "105 passed, 10 warnings in 345.81s (0:05:45)",
  "summary": {
   "PASS": 76,
   "FAIL": 0,
@@ -752,7 +752,7 @@
    "id": "ALDW-X32",
    "requirement": "[ux] Architecture diagrams use one boundary vocabulary (named, tagged clusters: control plane, runtime sandbox, modelled platforms, shared, dedicated, outside) with a legend; phone layout is vertical and collapses the agent landscape.",
    "implementation": "ui/diagrams.py; ui/common.diagram/is_mobile",
-   "tests": "tests/test_diagrams.py::test_every_diagram_uses_named_tagged_boundaries; tests/test_diagrams.py::test_phone_layout_is_vertical_and_collapses_the_agent_landscape; tests/test_diagrams.py::test_legend_names_every_boundary_and_edge_style",
+   "tests": "tests/test_diagrams.py::test_every_diagram_uses_named_tagged_boundaries; tests/test_diagrams.py::test_phone_layout_is_vertical_and_collapses_the_agent_landscape; tests/test_diagrams.py::test_legend_names_every_boundary_and_edge_style; tests/test_diagrams.py::test_every_diagram_has_a_plain_text_alternative",
    "actual_result": "PASS",
    "evidence_ref": "artifacts/junit.xml (this run)",
    "profile": "LOCAL_FULL",

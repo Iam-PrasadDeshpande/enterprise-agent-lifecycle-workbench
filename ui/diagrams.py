@@ -201,10 +201,10 @@ def flow(states_by_lane=None, vertical=False):
 
 # ============================================================================================ legend
 def legend_html():
-    b = "".join(f'<span style="display:inline-flex;align-items:center;margin:2px 10px 2px 0;font-size:.74rem;color:#33424f"><span style="display:inline-block;width:16px;height:10px;border:2px {st_} {c};'
+    b = "".join(f'<span style="display:inline-flex;align-items:center;margin:2px 10px 2px 0;font-size:.8rem;color:#33424f"><span style="display:inline-block;width:16px;height:10px;border:2px {st_} {c};'
                 f'border-radius:3px;margin-right:5px;background:#fff"></span>{_h(t)}</span>' for c, st_, t in LEGEND["boundaries"])
     e = " · ".join(f"<b>{_h(a)}</b> {_h(t)}" for a, t in LEGEND["edges"])
-    return f'<div class="legend">{b}<div style="font-size:.72rem;color:#5b6b7b;margin-top:2px">Edges: {e}</div></div>'
+    return f'<div class="legend">{b}<div style="font-size:.78rem;color:#5b6b7b;margin-top:2px">Edges: {e}</div></div>'
 
 
 def lane_for(action):
@@ -221,3 +221,19 @@ def lane_for(action):
     if a.startswith("D0"): return "Retirement engine"
     if a.startswith("RESTORED"): return "Platforms"
     return "Evidence"
+
+
+def describe(dot: str) -> str:
+    """Plain-text alternative for a diagram: its boundaries (with meaning), its elements and the number of connections. Parsed from the DOT source."""
+    import re as _re
+    from html import unescape
+    bounds = [(unescape(a), unescape(_re.sub(r"<[^>]+>", "", b))) for a, b in _re.findall(r'<b>(.*?)</b><br[^>]*/><font[^>]*>(.*?)</font>', dot)]
+    nodes = []
+    for m in _re.finditer(r'(?:"[^"]+"|\b[A-Za-z]\w*) \[label="([^"]+)"', dot):
+        lab = m.group(1).replace("\\n", " · ")
+        if lab not in nodes:
+            nodes.append(lab)
+    edges = len(_re.findall(r"->", dot))
+    out = ["**Boundaries**"] + [f"- {a}: {b}" for a, b in bounds] if bounds else []
+    out += ["", f"**Elements ({len(nodes)})**: " + "; ".join(nodes[:40]) + (" …" if len(nodes) > 40 else ""), "", f"**Connections**: {edges} (solid = call or control, dashed = read or data, red dashed = agent-to-agent call)."]
+    return "\n".join(out)

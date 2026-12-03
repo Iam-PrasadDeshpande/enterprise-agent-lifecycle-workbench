@@ -55,3 +55,12 @@ def test_legend_names_every_boundary_and_edge_style():
     html = D.legend_html()
     for t in ("Control plane (trusted)", "Runtime sandbox (executed locally)", "Modelled platform (not live)", "Shared (stays)", "Outside the system", "agent-to-agent call", "crosses a boundary"):
         assert t in html
+
+
+@pytest.mark.ac("ALDW-X32")
+def test_every_diagram_has_a_plain_text_alternative(data):
+    est, fp, _ = data
+    for dot in (D.flow(), D.landscape(est, "A012"), D.landscape(est, None, vertical=True), D.footprint(fp), D.lanes("Agent runtime")):
+        txt = D.describe(dot)
+        assert "**Elements (" in txt and "**Connections**" in txt
+    assert "CONTROL PLANE" in D.describe(D.flow()) and "MODELLED" in D.describe(D.flow())

@@ -154,18 +154,18 @@ def stage2():
     if b[0].button("Generate / refresh plan"):
         if U.api("POST", f"/retirements/{rid}/assess", role="EXEC_OPERATOR") is not None:
             U.refresh(); st.rerun()
-    if b[1].button("Dry run (0 mutations)", disabled=not plan):
+    if b[1].button("Dry run (0 mutations)", disabled=not plan, help="Generate the plan first."):
         r = U.api("POST", f"/retirements/{rid}/dry-run", role="EXEC_OPERATOR")
         if r:
             st.success(f"Dry run complete: {r['mutations']} mutations; stale={r['stale']}.")
-    if b[2].button("Cancel retirement", disabled=ret["state"] in ("COMPLETED", "CANCELLED")):
+    if b[2].button("Cancel retirement", disabled=ret["state"] in ("COMPLETED", "CANCELLED"), help="This retirement has already finished."):
         if U.api("POST", f"/retirements/{rid}/cancel", role="BUSINESS_OWNER") is not None:
             U.refresh(); st.rerun()
     if not plan:
         st.info("Generate the plan to continue.")
         U.footer()
         return
-    st.markdown("#### 1 · Blockers")
+    st.markdown("## 1 · Blockers")
     if plan["blockers"]:
         for bl in plan["blockers"]:
             c1, c2 = st.columns([3, 2])
@@ -180,14 +180,14 @@ def stage2():
                 c2.caption("An owner must resolve the undeclared/unknown dependency, then refresh the plan.")
     else:
         st.success("No blocking conditions.")
-    st.markdown("#### 2 · What will happen to each component")
+    st.markdown("## 2 · What will happen to each component")
     rows = [{"component": x["component"], "type": x["type"], "ownership": x["ownership"], "disposition": x["disposition"], "why": x["rationale"]} for x in plan["dispositions"]]
     U.df(rows)
     with st.expander("Upstream consumers · in-flight work · obligations · residual risks"):
         st.write({"upstream_consumers": plan["upstream_consumers"], "in_flight_jobs": plan["in_flight"], "open_obligations": plan["open_obligations"], "cycles": plan["cycles"],
                   "legal_hold": plan["legal_hold_components"]})
         st.markdown("\n".join(f"- {r}" for r in plan["residual_risks"]))
-    st.markdown("#### 3 · Approvals bound to this plan")
+    st.markdown("## 3 · Approvals bound to this plan")
     have = {a["role"]: a for a in d["approvals"] if a["status"] == "ACTIVE"}
     cols = st.columns(len(plan["required_roles"]) or 1)
     for col, role in zip(cols, plan["required_roles"]):
@@ -196,7 +196,7 @@ def stage2():
                 col.markdown(f'<div class="card active"><div class="lead">{role}</div><b>Approved</b><p>by {have[role]["actor"]}<br>{have[role]["label"]}</p></div>', unsafe_allow_html=True)
             else:
                 col.markdown(f'<div class="card"><div class="lead">{role}</div><b>Pending</b></div>', unsafe_allow_html=True)
-                if col.button(f"Approve as {role.replace('_', ' ').title()}", key="ap" + role, disabled=ret["state"] != "AWAITING_APPROVAL"):
+                if col.button(f"Approve as {role.replace('_', ' ').title()}", key="ap" + role, disabled=ret["state"] != "AWAITING_APPROVAL", help="Approvals open once the plan is generated and awaiting approval."):
                     if U.api("POST", f"/retirements/{rid}/approve", role=role) is not None:
                         U.refresh(); st.rerun()
     st.caption("Approvals bind to the plan hash, scope and policy version, expire, and become stale if dependencies change. All approvals here are DEMO_APPROVAL.")
@@ -232,7 +232,7 @@ def stage3():
                "BLOCKED": "Assessment was reopened — return to stage 2.", "AWAITING_APPROVAL": "Approvals are still missing — return to stage 2."}.get(ret["state"], f"State {ret['state']}."))
     c = st.columns(4)
     U.action_panel("EXEC_OPERATOR executes an approved plan only.", "APPROVED, fresh plan, outside the period-close window.", "Persisted steps; locks taken; admission closed; brownout waits on the simulated clock.")
-    if c[0].button("Run / resume", type="primary", disabled=ret["state"] not in ("APPROVED", "EXECUTING", "RECOVERY_REQUIRED", "VERIFYING")):
+    if c[0].button("Run / resume", type="primary", disabled=ret["state"] not in ("APPROVED", "EXECUTING", "RECOVERY_REQUIRED", "VERIFYING"), help="The plan must be APPROVED first (stage 2)."):
         r = run_once(rid)
         if r is not None:
             st.session_state.run_note = r
@@ -241,21 +241,22 @@ def stage3():
     if c[2].button("Advance simulated clock"):
         if U.api("POST", "/clock/advance", {"days": days}, role="EXEC_OPERATOR") is not None:
             U.refresh(); st.rerun()
-    if c[3].button("Auto-play to verification (demo)", disabled=ret["state"] not in ("APPROVED", "EXECUTING", "RECOVERY_REQUIRED")):
-        log = []
-        for _ in range(8):
-            r = run_once(rid)
-            if r is None:
-                break
-            log.append(r)
-            if r.get("waiting") == "BROWNOUT_IN_PROGRESS":
-                U.api("POST", "/clock/advance", {"days": 4}, role="EXEC_OPERATOR")
-            elif r.get("waiting") == "OBLIGATIONS_OPEN":
-                for o in (U.get("/obligations") or []):
-                    if o["status"] == "PENDING":
-                        U.api("POST", f"/obligations/{o['id']}/resolve", {"resolution": "TRANSFERRED_TO_REPLACEMENT"}, role="BUSINESS_OWNER")
-            elif r.get("state") == "VERIFYING":
-                break
+    if c[3].button("Auto-play to verification (demo)", disabled=ret["state"] not in ("APPROVED", "EXECUTING", "RECOVERY_REQUIRED"), help="The plan must be APPROVED first (stage 2)."):
+        with st.spinner("Executing the retirement steps (admission closed, finance, access, runtime, artifacts, registry, verification)…"):
+            log = []
+            for _ in range(8):
+                r = run_once(rid)
+                if r is None:
+                    break
+                log.append(r)
+                if r.get("waiting") == "BROWNOUT_IN_PROGRESS":
+                    U.api("POST", "/clock/advance", {"days": 4}, role="EXEC_OPERATOR")
+                elif r.get("waiting") == "OBLIGATIONS_OPEN":
+                    for o in (U.get("/obligations") or []):
+                        if o["status"] == "PENDING":
+                            U.api("POST", f"/obligations/{o['id']}/resolve", {"resolution": "TRANSFERRED_TO_REPLACEMENT"}, role="BUSINESS_OWNER")
+                elif r.get("state") == "VERIFYING":
+                    break
         st.session_state.run_note = log[-1] if log else None
         U.refresh(); st.rerun()
     note = st.session_state.get("run_note")
@@ -274,7 +275,7 @@ def stage3():
         st.error("RECOVERY_REQUIRED — completed steps are persisted; irreversible steps are NOT claimed rolled back. Fix the cause, then Run / resume.")
     if ret["state"] == "BLOCKED":
         st.error("Assessment reopened (e.g. unexpected consumer during brownout). Admission was restored. Go back to stage 2 to reassess.")
-    st.markdown("#### Step log (intent vs observed)")
+    st.markdown("## Step log (intent vs observed)")
     have = {x["step"]: x for x in d["steps"]}
     plan = ret.get("plan") or {"steps": []}
     rows = []
@@ -309,14 +310,14 @@ def stage4():
     ver, reg = ret.get("verification") or [], ret.get("regression") or {}
     U.kpis([("Paths probed", len(ver)), ("All denied as expected", "yes" if ver and all(v["pass"] for v in ver) else "NO"), ("Survivors compared", len(reg.get("compared", []))),
             ("Regressions", len(reg.get("diff", []))), ("Peer effects", len(reg.get("peer_effects", {})))])
-    st.markdown("#### Is the retired agent really unreachable? (every exposed path was attempted)")
+    st.markdown("## Is the retired agent really unreachable? (every exposed path was attempted)")
     ent = [v for v in ver if v["path"].split(":")[0] in ("SAP", "ENTRA", "MCP", "OTHER")]
     if ent:
         pl = sorted({v["path"].split(":")[0] for v in ent})
         st.markdown(f"**Entitlement access attempts (simulated platforms):** {sum(1 for v in ent if v['pass'])} of {len(ent)} rejected across {', '.join(pl)}. "
                     "These are attempts against the synthetic SAP / Microsoft Entra / MCP ledger, not calls to a live platform.")
     U.df([{"path": v["path"], "expected": v["expected"], "observed": v["observed"], "result": "✅ pass" if v["pass"] else "❌ FAIL"} for v in ver])
-    st.markdown("#### Is everything else still working? (baseline vs after)")
+    st.markdown("## Is everything else still working? (baseline vs after)")
     c1, c2 = st.columns(2)
     with c1:
         st.write(f"Compared {len(reg.get('compared', []))} surviving agents/consumers: " + ("all identical to baseline ✅" if not reg.get("diff") else f"DIFFERENT: {reg['diff']}"))
@@ -327,7 +328,7 @@ def stage4():
         else:
             st.caption("No peer-call effects.")
     VO.cleanup_panel(aid)
-    st.markdown("#### Are the shared platform components still ACTIVE?")
+    st.markdown("## Are the shared platform components still ACTIVE?")
     plan = ret["plan"]
     comps = {c["id"]: c for c in (U.get("/components") or [])}
     grants = {g["id"]: g for g in (U.get("/grants") or [])}
@@ -338,7 +339,7 @@ def stage4():
             rows.append({"shared component": x["component"], "type": x["type"], "lifecycle": c.get("lifecycle_state"), "grant": grants.get(c.get("grant"), {}).get("status", "-"), "disposition": x["disposition"],
                          "other consumers left": len(x.get("remaining_consumers", []))})
     U.df(rows)
-    st.markdown("#### Drift between registry, desired and observed runtime state")
+    st.markdown("## Drift between registry, desired and observed runtime state")
     drift = U.get("/consistency") or []
     st.success("No drift detected.") if not drift else U.df(drift)
     if U.tech():
@@ -371,7 +372,7 @@ def stage5():
     clo = next((c for c in (U.get("/closures", fresh=True) or []) if c["retirement"] == rid), None)
     if ret["state"] == "VERIFYING":
         U.callout("**Next:** closure by an Independent validator (must not be the executor).")
-        st.markdown("#### Closure criteria")
+        st.markdown("## Closure criteria")
         U.df([{"criterion": f"{k} — {t}"} for k, t in CRIT])
         st.caption("The validator must differ from the executor; the control plane enforces this. Try closing as the wrong persona with guided mode off to see it rejected.")
         if st.button("Close retirement as independent validator", type="primary"):
@@ -390,7 +391,7 @@ def stage5():
         if ret["scope_type"] == "AGENT":
             VO.report_panel(rid)
             VO.incident_panel(ret["target"])
-        st.markdown("#### What changed")
+        st.markdown("## What changed")
         plan = ret["plan"]
         comps = {c["id"]: c for c in (U.get("/components") or [])}
         grants = {g["id"]: g for g in (U.get("/grants") or [])}
@@ -400,7 +401,7 @@ def stage5():
             rows.append({"component": x["component"], "ownership": x["ownership"], "planned": x["disposition"], "now (operational)": c.get("operational"), "lifecycle": c.get("lifecycle_state"),
                          "grant status": grants.get(c.get("grant"), {}).get("status", "-")})
         U.df(rows)
-        st.markdown("#### Follow-ups")
+        st.markdown("## Follow-ups")
         cands = [c for c in (U.get("/candidates") or []) if c["origin"] == rid]
         if cands:
             st.info("Separate component retirement candidates (independent owner, approvals and evidence required):")

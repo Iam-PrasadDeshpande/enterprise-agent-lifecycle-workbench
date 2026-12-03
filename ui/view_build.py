@@ -41,7 +41,7 @@ def render():
     aid = st.selectbox("Open agent (drill-down)", ids, index=ids.index(cur), format_func=lambda i: f"{i} · {next(a['name'] for a in ags if a['id'] == i)}")
     st.session_state.focus = aid
     agent = next(a for a in (U.get("/agents") or []) if a["id"] == aid)
-    st.markdown(f"### {aid} · {agent['agent_name']}")
+    st.markdown(f"## {aid} · {agent['agent_name']}")
     lifecycle_bar(agent["lifecycle_state"])
     t1, t2, t3, t4, t5 = st.tabs(["Overview", "Gates & transitions", "Deployments & operations", "Onboard a new agent", "Operations & economics"])
     with t1:
@@ -79,14 +79,14 @@ def render():
         deps = [d for d in (U.get("/deployments") or []) if d["agent_id"] == aid]
         U.df(deps, ["id", "version_id", "state", "desired_state", "observed_state", "admission", "runtime_mode", "host_platform"])
         c1, c2, c3 = st.columns(3)
-        if c1.button("Deploy a version (operator)", disabled=agent["lifecycle_state"] not in ("PILOT", "PRODUCTION") or bool(deps)):
+        if c1.button("Deploy a version (operator)", disabled=agent["lifecycle_state"] not in ("PILOT", "PRODUCTION") or bool(deps), help="Needs a PILOT or PRODUCTION agent that is not deployed yet."):
             r = U.api("POST", f"/agents/{aid}/deploy", role="EXEC_OPERATOR")
             if r:
                 st.success(f"Deployment {r['deployment']} started."); U.refresh()
         if agent["suspended"]:
             if c2.button("Resume from suspension"):
                 U.api("POST", f"/agents/{aid}/resume", role="BUSINESS_OWNER"); U.refresh(); st.rerun()
-        elif c2.button("Emergency suspend (reversible)", disabled=agent["lifecycle_state"] not in ("PILOT", "PRODUCTION", "DEPRECATED")):
+        elif c2.button("Emergency suspend (reversible)", disabled=agent["lifecycle_state"] not in ("PILOT", "PRODUCTION", "DEPRECATED"), help="Available while the agent is PILOT, PRODUCTION or DEPRECATED."):
             U.api("POST", f"/agents/{aid}/suspend", {"reason": "cockpit incident drill"}, role="SECURITY_REVIEWER"); U.refresh(); st.rerun()
         if c3.button("Run this agent once →"):
             st.switch_page("spaces/operate.py")

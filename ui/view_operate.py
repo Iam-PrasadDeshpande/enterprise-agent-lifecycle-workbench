@@ -11,7 +11,7 @@ from content import PRESETS
 
 def render():
     U.header("OPERATE", "Operate — run, simulate, observe, assure")
-    t1, t2, t3, t4, t5, t6 = st.tabs(["Run agents & workers", "Hands-on simulations", "Dependencies & platforms", "Evidence & assurance", "Identity & permissions", "Portfolio economics"])
+    t1, t2, t6, t5, t3, t4 = st.tabs(["Run agents & workers", "Hands-on simulations", "Portfolio economics", "Identity & permissions", "Dependencies & platforms", "Evidence & assurance"])
     with t1:
         runs()
     with t2:
@@ -68,7 +68,8 @@ def sims():
     g = st.radio("Group", list(groups), horizontal=True)
     name = st.selectbox("Simulation", groups[g], format_func=lambda k: f"{k.replace('_', ' ')} — {cat[k]}")
     if st.button("Run simulation", type="primary"):
-        r = U.api("POST", "/scenarios/run", {"name": name, "session": st.session_state.sid})
+        with st.spinner("Running the simulation in an isolated sandbox…"):
+            r = U.api("POST", "/scenarios/run", {"name": name, "session": st.session_state.sid})
         if r:
             st.session_state.sim = r
     r = st.session_state.get("sim")
